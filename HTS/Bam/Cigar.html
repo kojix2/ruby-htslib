@@ -6,7 +6,7 @@
 <title>
   Class: HTS::Bam::Cigar
   
-    &mdash; Documentation by YARD 0.9.45
+    &mdash; Documentation by YARD 0.9.46
   
 </title>
 
@@ -479,7 +479,7 @@
       <pre class="code"><span class="info file"># File 'lib/hts/bam/cigar.rb', line 11</span>
 
 <span class='kw'>def</span> <span class='kw'>self</span><span class='period'>.</span><span class='id identifier rubyid_parse'>parse</span><span class='lparen'>(</span><span class='id identifier rubyid_str'>str</span><span class='rparen'>)</span>
-  <span class='id identifier rubyid_new'>new</span><span class='period'>.</span><span class='id identifier rubyid_tap'>tap</span> <span class='lbrace'>{</span> <span class='op'>|</span><span class='id identifier rubyid_cigar'>cigar</span><span class='op'>|</span> <span class='id identifier rubyid_cigar'>cigar</span><span class='period'>.</span><span class='id identifier rubyid_array'>array</span> <span class='op'>=</span> <span class='const'><span class='object_link'><a href="../Native.html" title="HTS::Native (module)">Native</a></span></span><span class='period'>.</span><span class='id identifier rubyid_cigar_parse'><span class='object_link'><a href="../Native.html#cigar_parse-class_method" title="HTS::Native.cigar_parse (method)">cigar_parse</a></span></span><span class='lparen'>(</span><span class='id identifier rubyid_str'>str</span><span class='period'>.</span><span class='id identifier rubyid_to_s'>to_s</span><span class='rparen'>)</span> <span class='rbrace'>}</span>
+  <span class='id identifier rubyid_new'>new</span><span class='period'>.</span><span class='id identifier rubyid_tap'>tap</span> <span class='lbrace'>{</span> <span class='op'>|</span><span class='id identifier rubyid_cigar'>cigar</span><span class='op'>|</span> <span class='id identifier rubyid_cigar'>cigar</span><span class='period'>.</span><span class='id identifier rubyid_array'>array</span> <span class='op'>=</span> <span class='const'><span class='object_link'><a href="../Native.html" title="HTS::Native (module)">Native</a></span></span><span class='period'>.</span><span class='id identifier rubyid_cigar_parse'>cigar_parse</span><span class='lparen'>(</span><span class='id identifier rubyid_str'>str</span><span class='period'>.</span><span class='id identifier rubyid_to_s'>to_s</span><span class='rparen'>)</span> <span class='rbrace'>}</span>
 <span class='kw'>end</span></pre>
     </td>
   </tr>
@@ -620,7 +620,7 @@
     <td>
       <pre class="code"><span class="info file"># File 'lib/hts/bam/cigar.rb', line 27</span>
 
-<span class='kw'>def</span> <span class='id identifier rubyid_qlen'>qlen</span> <span class='op'>=</span> <span class='const'><span class='object_link'><a href="../Native.html" title="HTS::Native (module)">Native</a></span></span><span class='period'>.</span><span class='id identifier rubyid_cigar_qlen'><span class='object_link'><a href="../Native.html#cigar_qlen-class_method" title="HTS::Native.cigar_qlen (method)">cigar_qlen</a></span></span><span class='lparen'>(</span><span class='ivar'>@array</span><span class='rparen'>)</span></pre>
+<span class='kw'>def</span> <span class='id identifier rubyid_qlen'>qlen</span> <span class='op'>=</span> <span class='const'><span class='object_link'><a href="../Native.html" title="HTS::Native (module)">Native</a></span></span><span class='period'>.</span><span class='id identifier rubyid_cigar_qlen'>cigar_qlen</span><span class='lparen'>(</span><span class='ivar'>@array</span><span class='rparen'>)</span></pre>
     </td>
   </tr>
 </table>
@@ -646,7 +646,7 @@
     <td>
       <pre class="code"><span class="info file"># File 'lib/hts/bam/cigar.rb', line 28</span>
 
-<span class='kw'>def</span> <span class='id identifier rubyid_rlen'>rlen</span> <span class='op'>=</span> <span class='const'><span class='object_link'><a href="../Native.html" title="HTS::Native (module)">Native</a></span></span><span class='period'>.</span><span class='id identifier rubyid_cigar_rlen'><span class='object_link'><a href="../Native.html#cigar_rlen-class_method" title="HTS::Native.cigar_rlen (method)">cigar_rlen</a></span></span><span class='lparen'>(</span><span class='ivar'>@array</span><span class='rparen'>)</span></pre>
+<span class='kw'>def</span> <span class='id identifier rubyid_rlen'>rlen</span> <span class='op'>=</span> <span class='const'><span class='object_link'><a href="../Native.html" title="HTS::Native (module)">Native</a></span></span><span class='period'>.</span><span class='id identifier rubyid_cigar_rlen'>cigar_rlen</span><span class='lparen'>(</span><span class='ivar'>@array</span><span class='rparen'>)</span></pre>
     </td>
   </tr>
 </table>
@@ -683,9 +683,9 @@
 </div>
 
       <div id="footer">
-  Generated on Tue Sep 22 12:52:12 2026 by
+  Generated on Wed Dec  9 01:51:31 2026 by
   <a href="https://yardoc.org" title="Yay! A Ruby Documentation Tool" target="_parent">yard</a>
-  0.9.45 (ruby-4.0.7).
+  0.9.46 (ruby-4.0.10).
 </div>
 
     </div>

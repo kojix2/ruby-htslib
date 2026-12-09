@@ -6,7 +6,7 @@
 <title>
   Class: HTS::Bam::BaseMod
   
-    &mdash; Documentation by YARD 0.9.45
+    &mdash; Documentation by YARD 0.9.46
   
 </title>
 
@@ -597,7 +597,7 @@ It wraps the htslib base modification API and provides a Ruby-friendly interface
 
 <span class='kw'>def</span> <span class='id identifier rubyid_initialize'>initialize</span><span class='lparen'>(</span><span class='id identifier rubyid_record'>record</span><span class='comma'>,</span> <span class='label'>auto_parse:</span> <span class='kw'>true</span><span class='rparen'>)</span>
   <span class='ivar'>@record</span> <span class='op'>=</span> <span class='id identifier rubyid_record'>record</span>
-  <span class='ivar'>@state</span> <span class='op'>=</span> <span class='const'><span class='object_link'><a href="../Native.html" title="HTS::Native (module)">Native</a></span></span><span class='op'>::</span><span class='const'><span class='object_link'><a href="../Native/BaseModHandle.html" title="HTS::Native::BaseModHandle (class)">BaseModHandle</a></span></span><span class='period'>.</span><span class='id identifier rubyid_open'><span class='object_link'><a href="../Native/BaseModHandle.html#open-class_method" title="HTS::Native::BaseModHandle.open (method)">open</a></span></span><span class='lparen'>(</span><span class='id identifier rubyid_record'>record</span><span class='period'>.</span><span class='id identifier rubyid___send__'>__send__</span><span class='lparen'>(</span><span class='symbol'>:native_handle</span><span class='rparen'>)</span><span class='rparen'>)</span>
+  <span class='ivar'>@state</span> <span class='op'>=</span> <span class='const'><span class='object_link'><a href="../Native.html" title="HTS::Native (module)">Native</a></span></span><span class='op'>::</span><span class='const'>BaseModHandle</span><span class='period'>.</span><span class='id identifier rubyid_open'>open</span><span class='lparen'>(</span><span class='id identifier rubyid_record'>record</span><span class='period'>.</span><span class='id identifier rubyid___send__'>__send__</span><span class='lparen'>(</span><span class='symbol'>:native_handle</span><span class='rparen'>)</span><span class='rparen'>)</span>
   <span class='ivar'>@closed</span> <span class='op'>=</span> <span class='kw'>false</span>
   <span class='ivar'>@auto_parse</span> <span class='op'>=</span> <span class='op'>!</span><span class='op'>!</span><span class='id identifier rubyid_auto_parse'>auto_parse</span>
   <span class='ivar'>@parsed</span> <span class='op'>=</span> <span class='kw'>false</span>
@@ -1687,9 +1687,9 @@ object allocation.</p>
 </div>
 
       <div id="footer">
-  Generated on Tue Sep 22 12:52:12 2026 by
+  Generated on Wed Dec  9 01:51:31 2026 by
   <a href="https://yardoc.org" title="Yay! A Ruby Documentation Tool" target="_parent">yard</a>
-  0.9.45 (ruby-4.0.7).
+  0.9.46 (ruby-4.0.10).
 </div>
 
     </div>

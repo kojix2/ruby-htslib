@@ -6,7 +6,7 @@
 <title>
   Class: HTS::Bam
   
-    &mdash; Documentation by YARD 0.9.45
+    &mdash; Documentation by YARD 0.9.46
   
 </title>
 
@@ -1467,7 +1467,7 @@
   <span class='ivar'>@mode</span>       <span class='op'>=</span> <span class='id identifier rubyid_mode'>mode</span>
   <span class='ivar'>@nthreads</span>   <span class='op'>=</span> <span class='id identifier rubyid_threads'>threads</span>
   <span class='ivar'>@index_load_attempted</span> <span class='op'>=</span> <span class='kw'>false</span>
-  <span class='ivar'>@native</span> <span class='op'>=</span> <span class='const'><span class='object_link'><a href="Native.html" title="HTS::Native (module)">Native</a></span></span><span class='op'>::</span><span class='const'><span class='object_link'><a href="Native/BamFileHandle.html" title="HTS::Native::BamFileHandle (class)">BamFileHandle</a></span></span><span class='period'>.</span><span class='id identifier rubyid_open'><span class='object_link'><a href="Native/BamFileHandle.html#open-class_method" title="HTS::Native::BamFileHandle.open (method)">open</a></span></span><span class='lparen'>(</span><span class='ivar'>@file_name</span><span class='comma'>,</span> <span class='id identifier rubyid_mode'>mode</span><span class='rparen'>)</span>
+  <span class='ivar'>@native</span> <span class='op'>=</span> <span class='const'><span class='object_link'><a href="Native.html" title="HTS::Native (module)">Native</a></span></span><span class='op'>::</span><span class='const'>BamFileHandle</span><span class='period'>.</span><span class='id identifier rubyid_open'>open</span><span class='lparen'>(</span><span class='ivar'>@file_name</span><span class='comma'>,</span> <span class='id identifier rubyid_mode'>mode</span><span class='rparen'>)</span>
 
   <span class='comment'># Auto-detect and set reference for CRAM files
 </span>  <span class='kw'>if</span> <span class='id identifier rubyid_fai'>fai</span><span class='period'>.</span><span class='id identifier rubyid_nil?'>nil?</span> <span class='op'>&amp;&amp;</span> <span class='ivar'>@file_name</span><span class='period'>.</span><span class='id identifier rubyid_end_with?'>end_with?</span><span class='lparen'>(</span><span class='tstring'><span class='tstring_beg'>&quot;</span><span class='tstring_content'>.cram</span><span class='tstring_end'>&quot;</span></span><span class='rparen'>)</span>
@@ -1770,7 +1770,7 @@
     <span class='kw'>end</span>
   <span class='kw'>end</span>
 
-  <span class='kw'>case</span> <span class='const'><span class='object_link'><a href="Native.html" title="HTS::Native (module)">Native</a></span></span><span class='op'>::</span><span class='const'><span class='object_link'><a href="Native/BamFileHandle.html" title="HTS::Native::BamFileHandle (class)">BamFileHandle</a></span></span><span class='period'>.</span><span class='id identifier rubyid_build_index'><span class='object_link'><a href="Native/BamFileHandle.html#build_index-class_method" title="HTS::Native::BamFileHandle.build_index (method)">build_index</a></span></span><span class='lparen'>(</span><span class='id identifier rubyid_file_name'>file_name</span><span class='comma'>,</span> <span class='id identifier rubyid_index_name'>index_name</span><span class='comma'>,</span> <span class='id identifier rubyid_min_shift'>min_shift</span><span class='comma'>,</span> <span class='id identifier rubyid_threads'>threads</span><span class='rparen'>)</span>
+  <span class='kw'>case</span> <span class='const'><span class='object_link'><a href="Native.html" title="HTS::Native (module)">Native</a></span></span><span class='op'>::</span><span class='const'>BamFileHandle</span><span class='period'>.</span><span class='id identifier rubyid_build_index'>build_index</span><span class='lparen'>(</span><span class='id identifier rubyid_file_name'>file_name</span><span class='comma'>,</span> <span class='id identifier rubyid_index_name'>index_name</span><span class='comma'>,</span> <span class='id identifier rubyid_min_shift'>min_shift</span><span class='comma'>,</span> <span class='id identifier rubyid_threads'>threads</span><span class='rparen'>)</span>
   <span class='kw'>when</span> <span class='int'>0</span> <span class='comment'># successful
 </span>  <span class='kw'>when</span> <span class='op'>-</span><span class='int'>1</span> <span class='kw'>then</span> <span class='id identifier rubyid_raise'>raise</span> <span class='tstring'><span class='tstring_beg'>&quot;</span><span class='tstring_content'>indexing failed</span><span class='tstring_end'>&quot;</span></span>
   <span class='kw'>when</span> <span class='op'>-</span><span class='int'>2</span> <span class='kw'>then</span> <span class='id identifier rubyid_raise'>raise</span> <span class='tstring'><span class='tstring_beg'>&quot;</span><span class='tstring_content'>opening </span><span class='embexpr_beg'>#{</span><span class='id identifier rubyid_file_name'>file_name</span><span class='embexpr_end'>}</span><span class='tstring_content'> failed</span><span class='tstring_end'>&quot;</span></span>
@@ -4018,9 +4018,9 @@ otherwise refer to the same native bam1_t buffer.</p>
 </div>
 
       <div id="footer">
-  Generated on Tue Sep 22 12:52:11 2026 by
+  Generated on Wed Dec  9 01:51:30 2026 by
   <a href="https://yardoc.org" title="Yay! A Ruby Documentation Tool" target="_parent">yard</a>
-  0.9.45 (ruby-4.0.7).
+  0.9.46 (ruby-4.0.10).
 </div>
 
     </div>

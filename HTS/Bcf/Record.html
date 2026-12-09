@@ -6,7 +6,7 @@
 <title>
   Class: HTS::Bcf::Record
   
-    &mdash; Documentation by YARD 0.9.45
+    &mdash; Documentation by YARD 0.9.46
   
 </title>
 
@@ -809,7 +809,7 @@
       <pre class="code"><span class="info file"># File 'lib/hts/bcf/record.rb', line 8</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_initialize'>initialize</span><span class='lparen'>(</span><span class='id identifier rubyid_header'>header</span><span class='comma'>,</span> <span class='id identifier rubyid_native_record'>native_record</span> <span class='op'>=</span> <span class='kw'>nil</span><span class='rparen'>)</span>
-  <span class='ivar'>@native</span> <span class='op'>=</span> <span class='id identifier rubyid_native_record'>native_record</span> <span class='op'>||</span> <span class='const'><span class='object_link'><a href="../Native.html" title="HTS::Native (module)">Native</a></span></span><span class='op'>::</span><span class='const'><span class='object_link'><a href="../Native/BcfRecordHandle.html" title="HTS::Native::BcfRecordHandle (class)">BcfRecordHandle</a></span></span><span class='period'>.</span><span class='id identifier rubyid_create'><span class='object_link'><a href="../Native/BcfRecordHandle.html#create-class_method" title="HTS::Native::BcfRecordHandle.create (method)">create</a></span></span>
+  <span class='ivar'>@native</span> <span class='op'>=</span> <span class='id identifier rubyid_native_record'>native_record</span> <span class='op'>||</span> <span class='const'><span class='object_link'><a href="../Native.html" title="HTS::Native (module)">Native</a></span></span><span class='op'>::</span><span class='const'>BcfRecordHandle</span><span class='period'>.</span><span class='id identifier rubyid_create'>create</span>
   <span class='ivar'>@header</span> <span class='op'>=</span> <span class='id identifier rubyid_header'>header</span>
 <span class='kw'>end</span></pre>
     </td>
@@ -1776,9 +1776,9 @@
 </div>
 
       <div id="footer">
-  Generated on Tue Sep 22 12:52:12 2026 by
+  Generated on Wed Dec  9 01:51:31 2026 by
   <a href="https://yardoc.org" title="Yay! A Ruby Documentation Tool" target="_parent">yard</a>
-  0.9.45 (ruby-4.0.7).
+  0.9.46 (ruby-4.0.10).
 </div>
 
     </div>

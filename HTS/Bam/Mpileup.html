@@ -6,7 +6,7 @@
 <title>
   Class: HTS::Bam::Mpileup
   
-    &mdash; Documentation by YARD 0.9.45
+    &mdash; Documentation by YARD 0.9.46
   
 </title>
 
@@ -452,7 +452,7 @@
   <span class='kw'>end</span>
   <span class='id identifier rubyid_files'>files</span> <span class='op'>=</span> <span class='ivar'>@bams</span><span class='period'>.</span><span class='id identifier rubyid_map'>map</span> <span class='lbrace'>{</span> <span class='op'>|</span><span class='id identifier rubyid_bam'>bam</span><span class='op'>|</span> <span class='id identifier rubyid_bam'>bam</span><span class='period'>.</span><span class='id identifier rubyid___send__'>__send__</span><span class='lparen'>(</span><span class='symbol'>:native_handle</span><span class='rparen'>)</span> <span class='rbrace'>}</span>
   <span class='id identifier rubyid_headers'>headers</span> <span class='op'>=</span> <span class='ivar'>@bams</span><span class='period'>.</span><span class='id identifier rubyid_map'>map</span> <span class='lbrace'>{</span> <span class='op'>|</span><span class='id identifier rubyid_bam'>bam</span><span class='op'>|</span> <span class='id identifier rubyid_bam'>bam</span><span class='period'>.</span><span class='id identifier rubyid_header'>header</span><span class='period'>.</span><span class='id identifier rubyid___send__'>__send__</span><span class='lparen'>(</span><span class='symbol'>:native_handle</span><span class='rparen'>)</span> <span class='rbrace'>}</span>
-  <span class='ivar'>@native</span> <span class='op'>=</span> <span class='const'><span class='object_link'><a href="../Native.html" title="HTS::Native (module)">Native</a></span></span><span class='op'>::</span><span class='const'><span class='object_link'><a href="../Native/MpileupHandle.html" title="HTS::Native::MpileupHandle (class)">MpileupHandle</a></span></span><span class='period'>.</span><span class='id identifier rubyid_open'><span class='object_link'><a href="../Native/MpileupHandle.html#open-class_method" title="HTS::Native::MpileupHandle.open (method)">open</a></span></span><span class='lparen'>(</span><span class='id identifier rubyid_files'>files</span><span class='comma'>,</span> <span class='id identifier rubyid_headers'>headers</span><span class='comma'>,</span> <span class='id identifier rubyid_region'>region</span><span class='comma'>,</span> <span class='id identifier rubyid_beg'>beg</span><span class='comma'>,</span> <span class='id identifier rubyid_end_'>end_</span><span class='comma'>,</span> <span class='id identifier rubyid_maxcnt'>maxcnt</span><span class='comma'>,</span> <span class='id identifier rubyid_overlaps'>overlaps</span><span class='rparen'>)</span>
+  <span class='ivar'>@native</span> <span class='op'>=</span> <span class='const'><span class='object_link'><a href="../Native.html" title="HTS::Native (module)">Native</a></span></span><span class='op'>::</span><span class='const'>MpileupHandle</span><span class='period'>.</span><span class='id identifier rubyid_open'>open</span><span class='lparen'>(</span><span class='id identifier rubyid_files'>files</span><span class='comma'>,</span> <span class='id identifier rubyid_headers'>headers</span><span class='comma'>,</span> <span class='id identifier rubyid_region'>region</span><span class='comma'>,</span> <span class='id identifier rubyid_beg'>beg</span><span class='comma'>,</span> <span class='id identifier rubyid_end_'>end_</span><span class='comma'>,</span> <span class='id identifier rubyid_maxcnt'>maxcnt</span><span class='comma'>,</span> <span class='id identifier rubyid_overlaps'>overlaps</span><span class='rparen'>)</span>
   <span class='ivar'>@closed</span> <span class='op'>=</span> <span class='kw'>false</span>
 <span class='kw'>end</span></pre>
     </td>
@@ -882,9 +882,9 @@ borrowed until the next iteration.</p>
 </div>
 
       <div id="footer">
-  Generated on Tue Sep 22 12:52:12 2026 by
+  Generated on Wed Dec  9 01:51:31 2026 by
   <a href="https://yardoc.org" title="Yay! A Ruby Documentation Tool" target="_parent">yard</a>
-  0.9.45 (ruby-4.0.7).
+  0.9.46 (ruby-4.0.10).
 </div>
 
     </div>
