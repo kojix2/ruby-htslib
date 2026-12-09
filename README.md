@@ -159,6 +159,17 @@ fa.close
 
 ### HTS::Tabix - GFF / BED - TAB-delimited genome position file
 
+When building an index, choose `preset: :vcf` (the default), `:bed`,
+`:gff`, `:sam`, or `:psltbl`.
+
+```ruby
+HTS::Tabix.build_index("features.bed.gz", preset: :bed)
+# Or build the index when opening the file:
+HTS::Tabix.open("features.bed.gz", build_index: true, preset: :bed) do |tb|
+  tb.query("chr1:1-100") { |fields| p fields }
+end
+```
+
 ```ruby
 tb = HTS::Tabix.open("test/fixtures/test.vcf.gz")
 # Numeric coordinates are 0-based, half-open: [2000, 3000).

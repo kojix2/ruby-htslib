@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "fileutils"
+require "tmpdir"
 require_relative "test_helper"
 
 class TabixTest < Minitest::Test
@@ -100,5 +102,87 @@ class TabixTest < Minitest::Test
     assert_raises(ArgumentError) { @bcf.query("poo", 4020).first }
     assert_raises(ArgumentError) { @bcf.each_fields("poo", nil, 4022).first }
     assert_raises(ArgumentError) { @bcf.each_line("poo", 4020).first }
+  end
+
+  def test_build_index_defaults_to_vcf
+    with_tabix_fixture("test.vcf.gz") do |path|
+      HTS::Tabix.build_index(path, verbose: false)
+      assert File.exist?("#{path}.tbi")
+      HTS::Tabix.open(path) do |tabix|
+        assert_equal ["poo", "4021"], tabix.query("poo:4020-4022").first.take(2)
+      end
+    end
+  end
+
+  def test_build_index_with_bed_preset
+    with_tabix_fixture("tabix_intervals.bed.gz") do |path|
+      HTS::Tabix.build_index(path, verbose: false, preset: :bed)
+      assert File.exist?("#{path}.tbi")
+      HTS::Tabix.open(path) do |tabix|
+        assert_equal [%w[chr1 0 100 wide]], tabix.query("chr1:50-60").to_a
+      end
+    end
+  end
+
+  def test_open_builds_and_loads_the_custom_index_with_a_preset
+    with_tabix_fixture("tabix_intervals.bed.gz") do |path|
+      index = File.join(File.dirname(path), "features.tbi")
+      silence_stderr do
+        HTS::Tabix.open(path, index:, threads: 2, build_index: true, preset: "BED") do |tabix|
+          assert tabix.index_loaded?
+          assert_equal [%w[chr1 0 100 wide]], tabix.query("chr1:50-60").to_a
+        end
+      end
+      assert File.exist?(index)
+      refute File.exist?("#{path}.tbi")
+    end
+  end
+
+  def test_rebuild_replaces_the_loaded_index
+    with_tabix_fixture("tabix_intervals.bed.gz") do |path|
+      HTS::Tabix.build_index(path, verbose: false, preset: :bed)
+      HTS::Tabix.open(path, index: "#{path}.tbi") do |tabix|
+        index = File.join(File.dirname(path), "features.csi")
+        assert_same tabix, tabix.build_index(index, min_shift: 14, verbose: false, preset: :bed)
+        refute tabix.index_loaded?
+        assert_equal index, tabix.index_name
+        assert File.exist?(index)
+        assert_equal [%w[chr1 0 100 wide]], tabix.query("chr1:50-60").to_a
+        assert tabix.index_loaded?
+      end
+    end
+  end
+
+  def test_open_loads_the_new_tbi_even_when_a_csi_already_exists
+    with_tabix_fixture("tabix_intervals.bed.gz") do |path|
+      HTS::Tabix.build_index(Fixtures["test.vcf.gz"], "#{path}.csi", min_shift: 14, verbose: false)
+
+      silence_stderr do
+        HTS::Tabix.open(path, build_index: true, preset: :bed) do |tabix|
+          assert_equal ["chr1"], tabix.seqnames
+          assert_equal [%w[chr1 0 100 wide]], tabix.query("chr1:50-60").to_a
+        end
+      end
+    end
+  end
+
+  def test_build_index_rejects_an_unknown_preset
+    with_tabix_fixture("tabix_intervals.bed.gz") do |path|
+      error = assert_raises(ArgumentError) do
+        HTS::Tabix.build_index(path, verbose: false, preset: :unknown)
+      end
+      assert_match(/Unsupported tabix preset/, error.message)
+      refute File.exist?("#{path}.tbi")
+    end
+  end
+
+  private
+
+  def with_tabix_fixture(name)
+    Dir.mktmpdir do |dir|
+      path = File.join(dir, name)
+      FileUtils.cp(Fixtures[name], path)
+      yield path
+    end
   end
 end

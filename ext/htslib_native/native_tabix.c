@@ -5,6 +5,7 @@
 #include <htslib/tbx.h>
 #include <errno.h>
 #include <stdlib.h>
+#include <string.h>
 
 typedef struct {
     htsFile *file;
@@ -137,16 +138,61 @@ static VALUE native_tabix_format_version(VALUE self)
     return rb_sprintf("%d.%d", format->version.major, format->version.minor);
 }
 
-static VALUE native_tabix_build(VALUE klass, VALUE path_value, VALUE index_value, VALUE shift_value)
+static const tbx_conf_t *tabix_conf_for(VALUE preset)
 {
-    const char *path = StringValueCStr(path_value);
-    int shift = NUM2INT(shift_value), result;
-    if (NIL_P(index_value)) {
-        result = tbx_index_build(path, shift, &tbx_conf_vcf);
-    } else {
-        result = tbx_index_build2(path, StringValueCStr(index_value), shift, &tbx_conf_vcf);
+    static const struct {
+        const char *name;
+        const tbx_conf_t *config;
+    } presets[] = {
+        {"vcf", &tbx_conf_vcf},
+        {"bed", &tbx_conf_bed},
+        {"gff", &tbx_conf_gff},
+        {"sam", &tbx_conf_sam},
+        {"psltbl", &tbx_conf_psltbl},
+    };
+    const char *name = StringValueCStr(preset);
+    for (size_t i = 0; i < sizeof(presets) / sizeof(presets[0]); i++) {
+        if (strcmp(name, presets[i].name) == 0) return presets[i].config;
     }
-    return INT2NUM(result);
+    rb_raise(rb_eArgError, "Unsupported tabix preset: %"PRIsVALUE, rb_inspect(preset));
+}
+
+static void tabix_build_index(VALUE path, VALUE index, int min_shift, int threads, VALUE preset)
+{
+    const tbx_conf_t *config = tabix_conf_for(preset);
+    const char *index_path = NIL_P(index) ? NULL : StringValueCStr(index);
+    int result = tbx_index_build3(StringValueCStr(path), index_path, min_shift, threads, config);
+    RB_GC_GUARD(index);
+
+    switch (result) {
+    case 0: return;
+    case -1: rb_raise(rb_eRuntimeError, "general failure");
+    case -2: rb_raise(rb_eRuntimeError, "compression not BGZF");
+    default: rb_raise(rb_eRuntimeError, "unknown error");
+    }
+}
+
+static VALUE native_tabix_build(VALUE klass, VALUE path, VALUE index, VALUE min_shift, VALUE threads, VALUE preset)
+{
+    tabix_build_index(path, index, NUM2INT(min_shift), NUM2INT(threads), preset);
+    return Qnil;
+}
+
+static VALUE native_tabix_rebuild(VALUE self, VALUE index, VALUE min_shift, VALUE threads, VALUE preset)
+{
+    ruby_tabix_t *handle = get_tabix(self, 0);
+    if (handle->active_queries > 0) rb_raise(rb_eIOError, "cannot rebuild a Tabix index during an active query");
+
+    int shift = NUM2INT(min_shift);
+    if (NIL_P(index)) {
+        index = rb_sprintf("%"PRIsVALUE".%s", handle->path, shift > 0 ? "csi" : "tbi");
+    }
+    tabix_build_index(handle->path, index, shift, NUM2INT(threads), preset);
+    if (handle->index != NULL) {
+        tbx_destroy(handle->index);
+        handle->index = NULL;
+    }
+    return index;
 }
 
 static VALUE native_tabix_load_index(VALUE self, VALUE index_value)
@@ -240,7 +286,8 @@ void Init_htslib_native_tabix(VALUE native)
     cNativeTabix = rb_define_class_under(native, "TabixHandle", rb_cObject);
     rb_undef_alloc_func(cNativeTabix);
     rb_define_singleton_method(cNativeTabix, "open", native_tabix_open, 1);
-    rb_define_singleton_method(cNativeTabix, "build", native_tabix_build, 3);
+    rb_define_singleton_method(cNativeTabix, "build", native_tabix_build, 5);
+    rb_define_method(cNativeTabix, "build_index", native_tabix_rebuild, 4);
     rb_define_method(cNativeTabix, "close", native_tabix_close, 0);
     rb_define_method(cNativeTabix, "closed?", native_tabix_closed, 0);
     rb_define_method(cNativeTabix, "set_threads", native_tabix_set_threads, 1);

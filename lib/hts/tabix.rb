@@ -26,7 +26,13 @@ module HTS
       result
     end
 
-    def initialize(file_name, index: nil, threads: nil, build_index: false)
+    # Build an index for a BGZF-compressed VCF, BED, GFF, SAM, or PSL table.
+    def self.build_index(file_name, index_name = nil, min_shift: 0, threads: 0, verbose: true, preset: :vcf)
+      warn(index_name ? "Create index for #{file_name} to #{index_name}" : "Create index for #{file_name}") if verbose
+      Native::TabixHandle.build(file_name, index_name, min_shift, threads, preset.to_s.downcase)
+    end
+
+    def initialize(file_name, index: nil, threads: nil, build_index: false, preset: :vcf)
       if block_given?
         message = "HTS::Tabix.new() does not take block; Please use HTS::Tabix.open() instead"
         raise message
@@ -36,6 +42,7 @@ module HTS
 
       @file_name  = file_name
       @index_name = index
+      @built_index_path = nil
       @mode       = "r"
       @nthreads   = threads
       @index_load_attempted = false
@@ -44,33 +51,21 @@ module HTS
       set_threads(threads) if threads
 
       if build_index
-        build_index(index)
+        build_index(index, preset:)
         load_index(index)
       elsif index
         load_index(index)
       end
+    rescue StandardError
+      @native&.close
+      raise
     end
 
-    def build_index(index_name = nil, min_shift: 0)
+    def build_index(index_name = nil, min_shift: 0, verbose: true, preset: :vcf)
       check_closed
 
-      if index_name
-        warn "Create index for #{@file_name} to #{index_name}"
-        case Native::TabixHandle.build(@file_name, index_name, min_shift)
-        when 0 # successful
-        when -1 then raise "general failure"
-        when -2 then raise "compression not BGZF"
-        else raise "unknown error"
-        end
-      else
-        warn "Create index for #{@file_name}"
-        case Native::TabixHandle.build(@file_name, nil, min_shift)
-        when 0 # successful
-        when -1 then raise "general failure"
-        when -2 then raise "compression not BGZF"
-        else raise "unknown error"
-        end
-      end
+      warn(index_name ? "Create index for #{@file_name} to #{index_name}" : "Create index for #{@file_name}") if verbose
+      @built_index_path = @native.build_index(index_name, min_shift, @nthreads || 0, preset.to_s.downcase)
       @index_name = index_name
       @index_load_attempted = false
       self # for method chaining
@@ -86,7 +81,7 @@ module HTS
       check_closed
       @index_name = index_name
       @index_load_attempted = true
-      @native.load_index(index_name)
+      @native.load_index(index_name || @built_index_path)
     end
 
     def index_loaded?

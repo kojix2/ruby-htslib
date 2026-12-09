@@ -35,6 +35,7 @@ required_functions = {
   "bcf_idx_save" => "htslib/vcf.h",
   "bcf_hdr_set" => "htslib/vcf.h",
   "fai_load3_format" => "htslib/faidx.h",
+  "tbx_index_build3" => "htslib/tbx.h",
   "tbx_index_load3" => "htslib/tbx.h"
 }
 missing_functions = required_functions.reject { |function, header| have_func(function, header) }.keys
