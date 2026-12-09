@@ -22,6 +22,10 @@ typedef struct {
     tbx_t *tabix;
     VALUE path;
     int active_io;
+    ruby_hts_write_index_t write_index;
+    unsigned char *seen_vcf_contigs;
+    int vcf_contig_count;
+    int last_vcf_contig;
 } ruby_bcf_file_t;
 typedef struct {
     hts_itr_t *iterator;
@@ -89,6 +93,8 @@ static void bcf_file_compact(void *data) { ruby_bcf_file_t *v=data; v->path=rb_g
 static void bcf_file_free(void *data) {
     ruby_bcf_file_t *v=data; if(v->index) hts_idx_destroy(v->index); if(v->tabix) tbx_destroy(v->tabix);
     if(v->file) hts_close(v->file);
+    free(v->write_index.path);
+    free(v->seen_vcf_contigs);
     xfree(v);
 }
 static size_t bcf_file_size(const void *data) { return data ? sizeof(ruby_bcf_file_t) : 0; }
@@ -396,10 +402,68 @@ static VALUE native_bcf_format_delete(VALUE self,VALUE header,VALUE key,VALUE ty
 /* File */
 typedef struct {htsFile*file;bcf_hdr_t*header;bcf1_t*record;hts_itr_t*iterator;tbx_t*tabix;kstring_t*line;int result;} bcf_io_args_t;
 typedef struct {htsFile*file;bcf_hdr_t*result;} bcf_header_read_args_t;
+typedef struct {
+    ruby_bcf_file_t *file;
+    bcf_hdr_t *header;
+    bcf1_t *record;
+    int result;
+    int index_failure;
+    int revisited_contig;
+} bcf_write_args_t;
+
 static void *bcf_read_header_without_gvl(void*data){bcf_header_read_args_t*a=data;a->result=bcf_hdr_read(a->file);return NULL;}
 static void *bcf_read_without_gvl(void*data){bcf_io_args_t*a=data;a->result=bcf_read(a->file,a->header,a->record);return NULL;}
-static void *bcf_write_header_without_gvl(void*data){bcf_io_args_t*a=data;a->result=bcf_hdr_write(a->file,a->header);return NULL;}
-static void *bcf_write_without_gvl(void*data){bcf_io_args_t*a=data;a->result=bcf_write(a->file,a->header,a->record);return NULL;}
+static void *bcf_write_header_without_gvl(void *data) {
+    bcf_write_args_t *args = data;
+    ruby_bcf_file_t *file = args->file;
+    args->result = bcf_hdr_write(file->file, args->header);
+    if (args->result < 0 || !file->write_index.path) return NULL;
+
+    if (hts_get_format(file->file)->format == vcf) {
+        file->vcf_contig_count = args->header->n[BCF_DT_CTG];
+        if (file->vcf_contig_count > 0) {
+            file->seen_vcf_contigs = calloc(file->vcf_contig_count, sizeof(*file->seen_vcf_contigs));
+            if (!file->seen_vcf_contigs) {
+                args->index_failure = 1;
+                return NULL;
+            }
+        }
+    }
+
+    args->index_failure = bcf_idx_init(file->file, args->header, 14, file->write_index.path) < 0;
+    file->write_index.active = !args->index_failure;
+    return NULL;
+}
+
+static void *bcf_write_without_gvl(void *data) {
+    bcf_write_args_t *args = data;
+    ruby_bcf_file_t *file = args->file;
+    if (file->write_index.active && hts_get_format(file->file)->format == vcf) {
+        int rid = args->record->rid;
+        if (rid < 0 || rid >= file->vcf_contig_count) {
+            file->write_index.active = 0;
+            args->index_failure = 1;
+            return NULL;
+        }
+        if (rid != file->last_vcf_contig) {
+            /* HTSlib assigns a fresh Tabix ID whenever the contig changes. */
+            if (file->seen_vcf_contigs[rid]) {
+                file->write_index.active = 0;
+                args->revisited_contig = 1;
+                return NULL;
+            }
+            file->seen_vcf_contigs[rid] = 1;
+            file->last_vcf_contig = rid;
+        }
+    }
+
+    args->result = bcf_write(file->file, args->header, args->record);
+    if (args->result < 0) {
+        args->index_failure = file->write_index.path != NULL;
+        file->write_index.active = 0;
+    }
+    return NULL;
+}
 static void *bcf_iterator_without_gvl(void*data){bcf_io_args_t*a=data;if(a->tabix){int n=tbx_itr_next(a->file,a->tabix,a->iterator,a->line);a->result=n<0?n:vcf_parse(a->line,a->header,a->record);}else a->result=bcf_itr_next(a->file,a->iterator,a->record);return NULL;}
 static void bcf_io_begin(ruby_bcf_file_t*v){if(v->active_io)rb_raise(rb_eIOError,"concurrent BCF I/O is not supported");v->active_io=1;}
 typedef struct {ruby_bcf_file_t*file;void*(*operation)(void*);void*arguments;} bcf_io_call_t;
@@ -409,13 +473,59 @@ static VALUE bcf_io_end(VALUE data){bcf_io_call_t*call=(bcf_io_call_t*)(uintptr_
  * returns; rb_ensure resets the guard while the call arguments are still alive. */
 static void bcf_io_run(ruby_bcf_file_t*file,void*(*operation)(void*),void*arguments){bcf_io_call_t call={file,operation,arguments};bcf_io_begin(file);rb_ensure(bcf_io_call_without_gvl,(VALUE)(uintptr_t)&call,bcf_io_end,(VALUE)(uintptr_t)&call);}
 static void raise_bcf_open_error(VALUE path,int error){if(error)rb_syserr_fail_str(error,path);VALUE hts=rb_const_get(rb_cObject,rb_intern("HTS"));VALUE bcf=rb_const_get(hts,rb_intern("Bcf"));VALUE klass=rb_const_get(bcf,rb_intern("OpenError"));rb_raise(klass,"Failed to open %"PRIsVALUE": HTSlib could not recognize or open the input",path);}
-static VALUE native_bcf_file_open(VALUE klass,VALUE path,VALUE mode) {ruby_bcf_file_t*v;VALUE o=TypedData_Make_Struct(klass,ruby_bcf_file_t,&bcf_file_type,v);v->index=NULL;v->tabix=NULL;v->active_io=0;v->path=rb_str_dup(StringValue(path));RB_OBJ_WRITE(o,&v->path,v->path);errno=0;v->file=hts_open(StringValueCStr(v->path),StringValueCStr(mode));if(!v->file)raise_bcf_open_error(path,errno);return o;}
-static VALUE native_bcf_file_close(VALUE self){ruby_bcf_file_t*v=get_bcf_file(self,1);int result=0;if(v->active_io)rb_raise(rb_eIOError,"cannot close BCF during active I/O");if(v->index){hts_idx_destroy(v->index);v->index=NULL;}if(v->tabix){tbx_destroy(v->tabix);v->tabix=NULL;}if(v->file){result=hts_close(v->file);v->file=NULL;}return INT2NUM(result);}
+static VALUE native_bcf_file_open(VALUE klass, VALUE path, VALUE mode) {
+    ruby_bcf_file_t *file;
+    VALUE object = TypedData_Make_Struct(klass, ruby_bcf_file_t, &bcf_file_type, file);
+    *file = (ruby_bcf_file_t){.last_vcf_contig = -1};
+    file->path = rb_str_dup(StringValue(path));
+    RB_OBJ_WRITE(object, &file->path, file->path);
+    errno = 0;
+    file->file = hts_open(StringValueCStr(file->path), StringValueCStr(mode));
+    if (!file->file) raise_bcf_open_error(path, errno);
+    return object;
+}
+
+static VALUE native_bcf_file_close(VALUE self) {
+    ruby_bcf_file_t *file = get_bcf_file(self, 1);
+    if (file->active_io) rb_raise(rb_eIOError, "cannot close BCF during active I/O");
+    if (file->index) {
+        hts_idx_destroy(file->index);
+        file->index = NULL;
+    }
+    if (file->tabix) {
+        tbx_destroy(file->tabix);
+        file->tabix = NULL;
+    }
+    free(file->seen_vcf_contigs);
+    file->seen_vcf_contigs = NULL;
+    return htslib_close_indexed_file(&file->file, &file->write_index, bcf_idx_save);
+}
 static VALUE native_bcf_file_closed(VALUE self){return get_bcf_file(self,1)->file?Qfalse:Qtrue;}
 static VALUE native_bcf_file_read_header(VALUE self){ruby_bcf_file_t*v=get_bcf_file(self,0);bcf_header_read_args_t a={v->file,NULL};bcf_io_run(v,bcf_read_header_without_gvl,&a);return wrap_bcf_header(a.result);}
 static VALUE native_bcf_file_read(VALUE self,VALUE header,VALUE record){ruby_bcf_file_t*v=get_bcf_file(self,0);bcf_io_args_t a={v->file,get_bcf_header(header)->pointer,get_bcf_record(record)->pointer,NULL,NULL,NULL,0};bcf_io_run(v,bcf_read_without_gvl,&a);return INT2NUM(a.result);}
-static VALUE native_bcf_file_write_header(VALUE self,VALUE header){ruby_bcf_file_t*v=get_bcf_file(self,0);bcf_io_args_t a={v->file,get_bcf_header(header)->pointer,NULL,NULL,NULL,NULL,0};bcf_io_run(v,bcf_write_header_without_gvl,&a);return INT2NUM(a.result);}
-static VALUE native_bcf_file_write(VALUE self,VALUE header,VALUE record){ruby_bcf_file_t*v=get_bcf_file(self,0);bcf_io_args_t a={v->file,get_bcf_header(header)->pointer,get_bcf_record(record)->pointer,NULL,NULL,NULL,0};bcf_io_run(v,bcf_write_without_gvl,&a);return INT2NUM(a.result);}
+static VALUE native_bcf_file_write_header(VALUE self, VALUE header, VALUE index_path) {
+    ruby_bcf_file_t *file = get_bcf_file(self, 0);
+    bcf_write_args_t args = {file, get_bcf_header(header)->pointer, NULL, 0, 0, 0};
+    if (file->active_io) rb_raise(rb_eIOError, "concurrent BCF I/O is not supported");
+    if (file->write_index.path) rb_raise(rb_eIOError, "BCF/VCF header already written for indexed output");
+
+    const htsFormat *format = hts_get_format(file->file);
+    if (!NIL_P(index_path) && format->compression == bgzf &&
+        (format->format == binary_format || format->format == text_format ||
+         format->format == bcf || format->format == vcf)) {
+        htslib_prepare_write_index(&file->write_index, index_path);
+    }
+    bcf_io_run(file, bcf_write_header_without_gvl, &args);
+    return args.index_failure ? ID2SYM(rb_intern("index_error")) : INT2NUM(args.result);
+}
+
+static VALUE native_bcf_file_write(VALUE self, VALUE header, VALUE record) {
+    ruby_bcf_file_t *file = get_bcf_file(self, 0);
+    bcf_write_args_t args = {file, get_bcf_header(header)->pointer, get_bcf_record(record)->pointer, 0, 0, 0};
+    bcf_io_run(file, bcf_write_without_gvl, &args);
+    if (args.revisited_contig) return ID2SYM(rb_intern("revisited_contig"));
+    return args.index_failure ? ID2SYM(rb_intern("indexed_write_error")) : INT2NUM(args.result);
+}
 static VALUE native_bcf_file_set_threads(VALUE self,VALUE n){return INT2NUM(hts_set_threads(get_bcf_file(self,0)->file,NUM2INT(n)));}
 static VALUE native_bcf_file_format(VALUE self){const htsFormat*f=hts_get_format(get_bcf_file(self,0)->file);if(!f)return Qnil;switch(f->format){case vcf:return rb_str_new_cstr("vcf");case bcf:return rb_str_new_cstr("bcf");default:return rb_str_new_cstr("unknown_format");}}
 static VALUE native_bcf_file_version(VALUE self){const htsFormat*f=hts_get_format(get_bcf_file(self,0)->file);if(!f)return Qnil;if(f->version.minor==-1)return rb_sprintf("%d",f->version.major);return rb_sprintf("%d.%d",f->version.major,f->version.minor);}
@@ -441,7 +551,7 @@ void Init_htslib_native_bcf(VALUE native) {
     cBcfHrec=rb_define_class_under(native,"BcfHeaderRecordHandle",rb_cObject);rb_undef_alloc_func(cBcfHrec);rb_define_method(cBcfHrec,"duplicate",native_bcf_hrec_duplicate,0);rb_define_method(cBcfHrec,"add_key",native_bcf_hrec_add_key,1);rb_define_method(cBcfHrec,"set_value",native_bcf_hrec_set_value,3);rb_define_method(cBcfHrec,"find_key",native_bcf_hrec_find_key,1);rb_define_method(cBcfHrec,"to_s",native_bcf_hrec_to_s,0);
     cBcfRecord=rb_define_class_under(native,"BcfRecordHandle",rb_cObject);rb_undef_alloc_func(cBcfRecord);rb_define_singleton_method(cBcfRecord,"create",native_bcf_record_create,0);rb_define_method(cBcfRecord,"duplicate",native_bcf_record_duplicate,0);rb_define_method(cBcfRecord,"core_get",native_bcf_record_core_get,1);rb_define_method(cBcfRecord,"core_set",native_bcf_record_core_set,2);rb_define_method(cBcfRecord,"id",native_bcf_record_id,0);rb_define_method(cBcfRecord,"set_id",native_bcf_record_set_id,2);rb_define_method(cBcfRecord,"alleles",native_bcf_record_alleles,0);rb_define_method(cBcfRecord,"set_alleles",native_bcf_record_set_alleles,2);rb_define_method(cBcfRecord,"filter_ids",native_bcf_record_filter_ids,0);rb_define_method(cBcfRecord,"filter_names",native_bcf_record_filter_names,1);rb_define_method(cBcfRecord,"format_record",native_bcf_record_to_s,1);rb_define_method(cBcfRecord,"info_fields",native_bcf_record_info_fields,1);rb_define_method(cBcfRecord,"format_fields",native_bcf_record_format_fields,1);rb_define_method(cBcfRecord,"info_get",native_bcf_info_get,3);rb_define_method(cBcfRecord,"info_present?",native_bcf_info_present,3);rb_define_method(cBcfRecord,"info_update",native_bcf_info_update,4);rb_define_method(cBcfRecord,"format_get",native_bcf_format_get,4);rb_define_method(cBcfRecord,"format_update",native_bcf_format_update,4);rb_define_method(cBcfRecord,"format_update_float_words",native_bcf_format_update_float_words,3);rb_define_method(cBcfRecord,"genotype_update",native_bcf_genotype_update,2);rb_define_method(cBcfRecord,"format_delete",native_bcf_format_delete,3);
     rb_define_method(cBcfRecord,"max_unpack=",native_bcf_record_set_unpack,1);rb_define_method(cBcfRecord,"subset",native_bcf_record_subset,2);
-    cBcfFile=rb_define_class_under(native,"BcfFileHandle",rb_cObject);rb_undef_alloc_func(cBcfFile);rb_define_singleton_method(cBcfFile,"open",native_bcf_file_open,2);rb_define_singleton_method(cBcfFile,"build_index",native_bcf_file_build_index,4);rb_define_method(cBcfFile,"close",native_bcf_file_close,0);rb_define_method(cBcfFile,"closed?",native_bcf_file_closed,0);rb_define_method(cBcfFile,"read_header",native_bcf_file_read_header,0);rb_define_method(cBcfFile,"read",native_bcf_file_read,2);rb_define_method(cBcfFile,"write_header",native_bcf_file_write_header,1);rb_define_method(cBcfFile,"write",native_bcf_file_write,2);rb_define_method(cBcfFile,"set_threads",native_bcf_file_set_threads,1);rb_define_method(cBcfFile,"file_format",native_bcf_file_format,0);rb_define_method(cBcfFile,"file_format_version",native_bcf_file_version,0);rb_define_method(cBcfFile,"seek",native_bcf_file_seek,1);rb_define_method(cBcfFile,"tell",native_bcf_file_tell,0);rb_define_method(cBcfFile,"load_index",native_bcf_file_load_index,1);rb_define_method(cBcfFile,"index_loaded?",native_bcf_file_index_loaded,0);rb_define_method(cBcfFile,"query_region",native_bcf_file_query_region,2);rb_define_method(cBcfFile,"query_interval",native_bcf_file_query_interval,4);
+    cBcfFile=rb_define_class_under(native,"BcfFileHandle",rb_cObject);rb_undef_alloc_func(cBcfFile);rb_define_singleton_method(cBcfFile,"open",native_bcf_file_open,2);rb_define_singleton_method(cBcfFile,"build_index",native_bcf_file_build_index,4);rb_define_method(cBcfFile,"close",native_bcf_file_close,0);rb_define_method(cBcfFile,"closed?",native_bcf_file_closed,0);rb_define_method(cBcfFile,"read_header",native_bcf_file_read_header,0);rb_define_method(cBcfFile,"read",native_bcf_file_read,2);rb_define_method(cBcfFile,"write_header",native_bcf_file_write_header,2);rb_define_method(cBcfFile,"write",native_bcf_file_write,2);rb_define_method(cBcfFile,"set_threads",native_bcf_file_set_threads,1);rb_define_method(cBcfFile,"file_format",native_bcf_file_format,0);rb_define_method(cBcfFile,"file_format_version",native_bcf_file_version,0);rb_define_method(cBcfFile,"seek",native_bcf_file_seek,1);rb_define_method(cBcfFile,"tell",native_bcf_file_tell,0);rb_define_method(cBcfFile,"load_index",native_bcf_file_load_index,1);rb_define_method(cBcfFile,"index_loaded?",native_bcf_file_index_loaded,0);rb_define_method(cBcfFile,"query_region",native_bcf_file_query_region,2);rb_define_method(cBcfFile,"query_interval",native_bcf_file_query_interval,4);
     cBcfIterator=rb_define_class_under(native,"BcfIteratorHandle",rb_cObject);rb_undef_alloc_func(cBcfIterator);rb_define_method(cBcfIterator,"next",native_bcf_iterator_next,1);rb_define_method(cBcfIterator,"close",native_bcf_iterator_close,0);
     rb_define_const(native,"BCF_HT_FLAG",INT2NUM(BCF_HT_FLAG));rb_define_const(native,"BCF_HT_INT",INT2NUM(BCF_HT_INT));rb_define_const(native,"BCF_HT_REAL",INT2NUM(BCF_HT_REAL));rb_define_const(native,"BCF_HT_STR",INT2NUM(BCF_HT_STR));rb_define_const(native,"BCF_HT_LONG",INT2NUM(BCF_HT_LONG));rb_define_const(native,"BCF_INT32_MISSING",INT2NUM(bcf_int32_missing));rb_define_const(native,"BCF_INT32_VECTOR_END",INT2NUM(bcf_int32_vector_end));rb_define_const(native,"BCF_FLOAT_MISSING",UINT2NUM(bcf_float_missing));rb_define_const(native,"BCF_FLOAT_VECTOR_END",UINT2NUM(bcf_float_vector_end));
 }

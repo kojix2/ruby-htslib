@@ -111,6 +111,10 @@ operation such as `query` or a region-limited pileup first needs them. Pass an
 explicit `index:` path to `open` to validate and load that index immediately.
 `index_loaded?` reports whether the index is currently loaded.
 
+When opening BAM, BCF, or BGZF-compressed VCF for writing, pass
+`build_index: true` to build the index as records are written and save it on
+close. Pass `index:` to choose the index path.
+
 ### HTS::Bcf - VCF / BCF - Variant Call Format file
 
 Reading fields

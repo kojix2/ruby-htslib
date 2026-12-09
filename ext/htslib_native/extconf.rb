@@ -24,11 +24,15 @@ abort "HTSlib library was not found. Install HTSlib or set --with-htslib-dir." u
 
 required_functions = {
   "sam_read1" => "htslib/sam.h",
+  "sam_idx_init" => "htslib/sam.h",
+  "sam_idx_save" => "htslib/sam.h",
   "bam_plp_init" => "htslib/sam.h",
   "bam_mplp64_auto" => "htslib/sam.h",
   "bam_mplp_init_overlaps" => "htslib/sam.h",
   "hts_base_mod_state_alloc" => "htslib/sam.h",
   "bcf_read" => "htslib/vcf.h",
+  "bcf_idx_init" => "htslib/vcf.h",
+  "bcf_idx_save" => "htslib/vcf.h",
   "bcf_hdr_set" => "htslib/vcf.h",
   "fai_load3_format" => "htslib/faidx.h",
   "tbx_index_load3" => "htslib/tbx.h"

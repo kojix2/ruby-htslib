@@ -1,5 +1,31 @@
 #include "htslib_native.h"
-#include <htslib/hts.h>
+#include <stdlib.h>
+#include <string.h>
+
+void htslib_prepare_write_index(ruby_hts_write_index_t *index, VALUE path)
+{
+    /* HTSlib borrows this filename through hts_close, including across Ruby GC. */
+    index->path = strdup(StringValueCStr(path));
+    if (!index->path) rb_memerror();
+}
+
+VALUE htslib_close_indexed_file(htsFile **file, ruby_hts_write_index_t *index,
+                               int (*save_index)(htsFile *))
+{
+    if (!*file) return INT2NUM(0);
+
+    int had_write_index = index->path != NULL;
+    int index_result = index->active ? save_index(*file) : 0;
+    int result = hts_close(*file);
+    *file = NULL;
+    free(index->path);
+    index->path = NULL;
+    index->active = 0;
+
+    if (index_result < 0) return ID2SYM(rb_intern("index_error"));
+    if (result < 0) return INT2NUM(result);
+    return had_write_index ? ID2SYM(rb_intern("index_handled")) : INT2NUM(0);
+}
 
 static VALUE native_htslib_version(VALUE self)
 {

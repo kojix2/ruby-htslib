@@ -70,6 +70,7 @@ module HTS
       if writing?
         @auto_index_on_close = build_index
         @index_name_on_close = index
+        @write_index_path = index || "#{@file_name}.csi" if build_index && @mode.start_with?("w")
         return
       end
 
@@ -115,6 +116,9 @@ module HTS
     def close
       was_closed = closed?
       result = @native&.close
+      raise IndexError, "Failed to save index #{@write_index_path} for #{@file_name}" if result == :index_error
+      return if result == :index_handled
+
       raise WriteError, "Failed to close #{@file_name}: buffered output may be incomplete" if writing? && result&.negative?
 
       if writing? && @auto_index_on_close && !was_closed
@@ -154,10 +158,12 @@ module HTS
 
     def write_header(header)
       check_closed
-      @header = header.dup
-      result = @native.write_header(header.__send__(:native_handle))
+      output_header = header.dup
+      result = @native.write_header(output_header.__send__(:native_handle), @write_index_path)
+      raise IndexError, "Failed to initialize index #{@write_index_path} for #{@file_name}" if result == :index_error
       raise HeaderError, "Failed to write BCF header" if result.negative?
 
+      @header = output_header
       nil
     end
 
@@ -168,6 +174,10 @@ module HTS
     def write(record)
       check_closed
       result = @native.write(header.__send__(:native_handle), record.__send__(:native_handle))
+      if result == :revisited_contig
+        raise WriteError, "VCF records for each contig must form a single block in #{@file_name}"
+      end
+      raise WriteError, "Failed to write record for #{@file_name}" if result == :indexed_write_error
       raise "Failed to write record" if result.negative?
 
       nil

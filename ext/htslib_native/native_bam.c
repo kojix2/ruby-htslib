@@ -19,6 +19,7 @@ typedef struct {
     hts_idx_t *index;
     VALUE path;
     int active_io;
+    ruby_hts_write_index_t write_index;
 } ruby_bam_file_t;
 typedef struct {
     hts_itr_t *iterator;
@@ -113,6 +114,7 @@ static void bam_file_free(void *data) {
     ruby_bam_file_t *value = data;
     if (value->index) hts_idx_destroy(value->index);
     if (value->file) hts_close(value->file);
+    free(value->write_index.path);
     xfree(value);
 }
 static size_t bam_file_size(const void *data) { return data ? sizeof(ruby_bam_file_t) : 0; }
@@ -554,6 +556,7 @@ static VALUE native_bam_open(VALUE klass, VALUE path_value, VALUE mode_value) {
     VALUE object = TypedData_Make_Struct(klass, ruby_bam_file_t, &bam_file_type, value);
     value->index = NULL;
     value->active_io = 0;
+    value->write_index = (ruby_hts_write_index_t){0};
     value->path = rb_str_dup(StringValue(path_value));
     RB_OBJ_WRITE(object, &value->path, value->path);
     errno = 0;
@@ -563,19 +566,43 @@ static VALUE native_bam_open(VALUE klass, VALUE path_value, VALUE mode_value) {
 }
 static VALUE native_bam_close(VALUE self) {
     ruby_bam_file_t *value = get_file(self, 1);
-    int result = 0;
     if (value->active_io) rb_raise(rb_eIOError, "cannot close BAM during active I/O");
     if (value->index) { hts_idx_destroy(value->index); value->index = NULL; }
-    if (value->file) { result = hts_close(value->file); value->file = NULL; }
-    return INT2NUM(result);
+    return htslib_close_indexed_file(&value->file, &value->write_index, sam_idx_save);
 }
 static VALUE native_bam_closed(VALUE self) { return get_file(self, 1)->file ? Qfalse : Qtrue; }
 typedef struct { htsFile *file; sam_hdr_t *header; bam1_t *record; hts_itr_t *iterator; int result; } bam_io_args_t;
 typedef struct { htsFile *file; sam_hdr_t *result; } bam_header_read_args_t;
+typedef struct {
+    ruby_bam_file_t *file;
+    sam_hdr_t *header;
+    bam1_t *record;
+    int result;
+    int index_failure;
+} bam_write_args_t;
+
 static void *bam_read_header_without_gvl(void *data) { bam_header_read_args_t *args=data; args->result=sam_hdr_read(args->file); return NULL; }
-static void *bam_write_header_without_gvl(void *data) { bam_io_args_t *args=data; args->result=sam_hdr_write(args->file,args->header); return NULL; }
+static void *bam_write_header_without_gvl(void *data) {
+    bam_write_args_t *args = data;
+    ruby_bam_file_t *file = args->file;
+    args->result = sam_hdr_write(file->file, args->header);
+    if (args->result >= 0 && file->write_index.path) {
+        args->index_failure = sam_idx_init(file->file, args->header, 0, file->write_index.path) < 0;
+        file->write_index.active = !args->index_failure;
+    }
+    return NULL;
+}
 static void *bam_read_without_gvl(void *data) { bam_io_args_t *args=data; args->result=sam_read1(args->file,args->header,args->record); return NULL; }
-static void *bam_write_without_gvl(void *data) { bam_io_args_t *args=data; args->result=sam_write1(args->file,args->header,args->record); return NULL; }
+static void *bam_write_without_gvl(void *data) {
+    bam_write_args_t *args = data;
+    ruby_bam_file_t *file = args->file;
+    args->result = sam_write1(file->file, args->header, args->record);
+    if (args->result < 0) {
+        args->index_failure = file->write_index.path != NULL;
+        file->write_index.active = 0;
+    }
+    return NULL;
+}
 static void *bam_iterator_without_gvl(void *data) { bam_io_args_t *args=data; args->result=sam_itr_next(args->file,args->iterator,args->record); return NULL; }
 static void bam_io_begin(ruby_bam_file_t *file) { if(file->active_io)rb_raise(rb_eIOError,"concurrent BAM I/O is not supported"); file->active_io=1; }
 typedef struct { ruby_bam_file_t *file; void *(*operation)(void *); void *arguments; } bam_io_call_t;
@@ -590,17 +617,28 @@ static VALUE native_bam_read_header(VALUE self) {
     bam_io_run(file,bam_read_header_without_gvl,&args);
     return wrap_header(args.result);
 }
-static VALUE native_bam_write_header(VALUE self, VALUE header) {
-    ruby_bam_file_t *file=get_file(self,0); bam_io_args_t args={file->file,get_header(header)->pointer,NULL,NULL,0};
-    bam_io_run(file,bam_write_header_without_gvl,&args); return INT2NUM(args.result);
+static VALUE native_bam_write_header(VALUE self, VALUE header, VALUE index_path) {
+    ruby_bam_file_t *file = get_file(self, 0);
+    bam_write_args_t args = {file, get_header(header)->pointer, NULL, 0, 0};
+    if (file->active_io) rb_raise(rb_eIOError, "concurrent BAM I/O is not supported");
+    if (file->write_index.path) rb_raise(rb_eIOError, "BAM header already written for indexed output");
+
+    const htsFormat *format = hts_get_format(file->file);
+    if (!NIL_P(index_path) && (format->format == binary_format || format->format == bam)) {
+        htslib_prepare_write_index(&file->write_index, index_path);
+    }
+    bam_io_run(file, bam_write_header_without_gvl, &args);
+    return args.index_failure ? ID2SYM(rb_intern("index_error")) : INT2NUM(args.result);
 }
 static VALUE native_bam_read(VALUE self, VALUE header, VALUE record) {
     ruby_bam_file_t *file=get_file(self,0); bam_io_args_t args={file->file,get_header(header)->pointer,get_record(record)->pointer,NULL,0};
     bam_io_run(file,bam_read_without_gvl,&args); return INT2NUM(args.result);
 }
 static VALUE native_bam_write(VALUE self, VALUE header, VALUE record) {
-    ruby_bam_file_t *file=get_file(self,0); bam_io_args_t args={file->file,get_header(header)->pointer,get_record(record)->pointer,NULL,0};
-    bam_io_run(file,bam_write_without_gvl,&args); return INT2NUM(args.result);
+    ruby_bam_file_t *file = get_file(self, 0);
+    bam_write_args_t args = {file, get_header(header)->pointer, get_record(record)->pointer, 0, 0};
+    bam_io_run(file, bam_write_without_gvl, &args);
+    return args.index_failure ? ID2SYM(rb_intern("indexed_write_error")) : INT2NUM(args.result);
 }
 static VALUE native_bam_set_fai(VALUE self, VALUE path) {
     return INT2NUM(hts_set_fai_filename(get_file(self, 0)->file, StringValueCStr(path)));
@@ -1116,7 +1154,7 @@ void Init_htslib_native_bam(VALUE native) {
     rb_define_method(cNativeBamFile, "close", native_bam_close, 0);
     rb_define_method(cNativeBamFile, "closed?", native_bam_closed, 0);
     rb_define_method(cNativeBamFile, "read_header", native_bam_read_header, 0);
-    rb_define_method(cNativeBamFile, "write_header", native_bam_write_header, 1);
+    rb_define_method(cNativeBamFile, "write_header", native_bam_write_header, 2);
     rb_define_method(cNativeBamFile, "read", native_bam_read, 2);
     rb_define_method(cNativeBamFile, "write", native_bam_write, 2);
     rb_define_method(cNativeBamFile, "set_fai", native_bam_set_fai, 1);

@@ -20,7 +20,8 @@ module HTS
     class ReadError < HTS::Error; end
     class WriteError < HTS::Error; end
     class OpenError < HTS::Error; end
-    class MissingIndexError < HTS::Error; end
+    class IndexError < HTS::Error; end
+    class MissingIndexError < IndexError; end
 
     # Filter an owning batch of records in one native pass when available.
     def self.filter_records(records, required_flags: 0, excluded_flags: 0,
@@ -106,6 +107,7 @@ module HTS
       if writing?
         @auto_index_on_close = build_index
         @index_name_on_close = index
+        @write_index_path = index || "#{@file_name}.bai" if build_index && @mode.start_with?("w")
         return
       end
 
@@ -151,6 +153,9 @@ module HTS
     def close
       was_closed = closed?
       result = @native&.close
+      raise IndexError, "Failed to save index #{@write_index_path} for #{@file_name}" if result == :index_error
+      return if result == :index_handled
+
       raise WriteError, "Failed to close #{@file_name}: buffered output may be incomplete" if writing? && result&.negative?
 
       if writing? && @auto_index_on_close && !was_closed
@@ -201,8 +206,12 @@ module HTS
     def write_header(header)
       check_closed
 
-      @header = header.dup
-      @native.write_header(header.__send__(:native_handle))
+      output_header = header.dup
+      result = @native.write_header(output_header.__send__(:native_handle), @write_index_path)
+      raise IndexError, "Failed to initialize index #{@write_index_path} for #{@file_name}" if result == :index_error
+      raise WriteError, "Failed to write SAM/BAM header" if result.negative?
+
+      @header = output_header
       nil
     end
 
@@ -213,8 +222,9 @@ module HTS
     def write(record)
       check_closed
 
-      r = @native.write(header.__send__(:native_handle), record.__send__(:native_handle))
-      raise "Failed to write record" if r < 0
+      result = @native.write(header.__send__(:native_handle), record.__send__(:native_handle))
+      raise WriteError, "Failed to write record for #{@file_name}" if result == :indexed_write_error
+      raise "Failed to write record" if result.negative?
 
       nil
     end
