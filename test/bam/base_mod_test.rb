@@ -209,22 +209,11 @@ class BaseModTest < Minitest::Test
   end
 
   def test_record_has_base_mod_method
-    # Test that Record class has base_mod method
-    # We need a minimal BAM file for this
-    bam_path = File.expand_path("../test/moo.bam", __dir__)
-
-    if File.exist?(bam_path)
-      bam = HTS::Bam.new(bam_path)
+    HTS::Bam.open(Fixtures["moo.bam"]) do |bam|
       record = bam.first
 
       assert_respond_to record, :base_mod
-
-      base_mod = record.base_mod
-      assert_instance_of HTS::Bam::BaseMod, base_mod
-
-      bam.close
-    else
-      skip "Test BAM file not found"
+      assert_instance_of HTS::Bam::BaseMod, record.base_mod
     end
   end
 
