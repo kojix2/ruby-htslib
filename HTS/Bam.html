@@ -126,7 +126,7 @@
     
   
     
-      <strong class="classes">Classes:</strong> <span class='object_link'><a href="Bam/Aux.html" title="HTS::Bam::Aux (class)">Aux</a></span>, <span class='object_link'><a href="Bam/BaseMod.html" title="HTS::Bam::BaseMod (class)">BaseMod</a></span>, <span class='object_link'><a href="Bam/Cigar.html" title="HTS::Bam::Cigar (class)">Cigar</a></span>, <span class='object_link'><a href="Bam/Flag.html" title="HTS::Bam::Flag (class)">Flag</a></span>, <span class='object_link'><a href="Bam/Header.html" title="HTS::Bam::Header (class)">Header</a></span>, <span class='object_link'><a href="Bam/HeaderRecord.html" title="HTS::Bam::HeaderRecord (class)">HeaderRecord</a></span>, <span class='object_link'><a href="Bam/MissingIndexError.html" title="HTS::Bam::MissingIndexError (class)">MissingIndexError</a></span>, <span class='object_link'><a href="Bam/Mpileup.html" title="HTS::Bam::Mpileup (class)">Mpileup</a></span>, <span class='object_link'><a href="Bam/OpenError.html" title="HTS::Bam::OpenError (class)">OpenError</a></span>, <span class='object_link'><a href="Bam/Pileup.html" title="HTS::Bam::Pileup (class)">Pileup</a></span>, <span class='object_link'><a href="Bam/ReadError.html" title="HTS::Bam::ReadError (class)">ReadError</a></span>, <span class='object_link'><a href="Bam/Record.html" title="HTS::Bam::Record (class)">Record</a></span>, <span class='object_link'><a href="Bam/WriteError.html" title="HTS::Bam::WriteError (class)">WriteError</a></span>
+      <strong class="classes">Classes:</strong> <span class='object_link'><a href="Bam/Aux.html" title="HTS::Bam::Aux (class)">Aux</a></span>, <span class='object_link'><a href="Bam/BaseMod.html" title="HTS::Bam::BaseMod (class)">BaseMod</a></span>, <span class='object_link'><a href="Bam/Cigar.html" title="HTS::Bam::Cigar (class)">Cigar</a></span>, <span class='object_link'><a href="Bam/Flag.html" title="HTS::Bam::Flag (class)">Flag</a></span>, <span class='object_link'><a href="Bam/Header.html" title="HTS::Bam::Header (class)">Header</a></span>, <span class='object_link'><a href="Bam/HeaderRecord.html" title="HTS::Bam::HeaderRecord (class)">HeaderRecord</a></span>, <span class='object_link'><a href="Bam/IndexError.html" title="HTS::Bam::IndexError (class)">IndexError</a></span>, <span class='object_link'><a href="Bam/MissingIndexError.html" title="HTS::Bam::MissingIndexError (class)">MissingIndexError</a></span>, <span class='object_link'><a href="Bam/Mpileup.html" title="HTS::Bam::Mpileup (class)">Mpileup</a></span>, <span class='object_link'><a href="Bam/OpenError.html" title="HTS::Bam::OpenError (class)">OpenError</a></span>, <span class='object_link'><a href="Bam/Pileup.html" title="HTS::Bam::Pileup (class)">Pileup</a></span>, <span class='object_link'><a href="Bam/ReadError.html" title="HTS::Bam::ReadError (class)">ReadError</a></span>, <span class='object_link'><a href="Bam/Record.html" title="HTS::Bam::Record (class)">Record</a></span>, <span class='object_link'><a href="Bam/WriteError.html" title="HTS::Bam::WriteError (class)">WriteError</a></span>
     
   
 </p>
@@ -1400,7 +1400,6 @@
       <pre class="lines">
 
 
-72
 73
 74
 75
@@ -1448,10 +1447,12 @@
 117
 118
 119
-120</pre>
+120
+121
+122</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 72</span>
+      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 73</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_initialize'>initialize</span><span class='lparen'>(</span><span class='id identifier rubyid_file_name'>file_name</span><span class='comma'>,</span> <span class='id identifier rubyid_mode'>mode</span> <span class='op'>=</span> <span class='tstring'><span class='tstring_beg'>&quot;</span><span class='tstring_content'>r</span><span class='tstring_end'>&quot;</span></span><span class='comma'>,</span> <span class='label'>index:</span> <span class='kw'>nil</span><span class='comma'>,</span> <span class='label'>fai:</span> <span class='kw'>nil</span><span class='comma'>,</span> <span class='label'>threads:</span> <span class='kw'>nil</span><span class='comma'>,</span>
                <span class='label'>build_index:</span> <span class='kw'>false</span><span class='rparen'>)</span>
@@ -1490,6 +1491,7 @@
   <span class='kw'>if</span> <span class='id identifier rubyid_writing?'>writing?</span>
     <span class='ivar'>@auto_index_on_close</span> <span class='op'>=</span> <span class='id identifier rubyid_build_index'>build_index</span>
     <span class='ivar'>@index_name_on_close</span> <span class='op'>=</span> <span class='id identifier rubyid_index'>index</span>
+    <span class='ivar'>@write_index_path</span> <span class='op'>=</span> <span class='id identifier rubyid_index'>index</span> <span class='op'>||</span> <span class='tstring'><span class='tstring_beg'>&quot;</span><span class='embexpr_beg'>#{</span><span class='ivar'>@file_name</span><span class='embexpr_end'>}</span><span class='tstring_content'>.bai</span><span class='tstring_end'>&quot;</span></span> <span class='kw'>if</span> <span class='id identifier rubyid_build_index'>build_index</span> <span class='op'>&amp;&amp;</span> <span class='ivar'>@mode</span><span class='period'>.</span><span class='id identifier rubyid_start_with?'>start_with?</span><span class='lparen'>(</span><span class='tstring'><span class='tstring_beg'>&quot;</span><span class='tstring_content'>w</span><span class='tstring_end'>&quot;</span></span><span class='rparen'>)</span>
     <span class='kw'>return</span>
   <span class='kw'>end</span>
 
@@ -1538,12 +1540,12 @@
       <pre class="lines">
 
 
-39
 40
-41</pre>
+41
+42</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 39</span>
+      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 40</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_file_name'>file_name</span>
   <span class='ivar'>@file_name</span>
@@ -1579,12 +1581,12 @@
       <pre class="lines">
 
 
-39
 40
-41</pre>
+41
+42</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 39</span>
+      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 40</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_header'>header</span>
   <span class='ivar'>@header</span>
@@ -1620,12 +1622,12 @@
       <pre class="lines">
 
 
-39
 40
-41</pre>
+41
+42</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 39</span>
+      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 40</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_index_name'>index_name</span>
   <span class='ivar'>@index_name</span>
@@ -1661,12 +1663,12 @@
       <pre class="lines">
 
 
-39
 40
-41</pre>
+41
+42</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 39</span>
+      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 40</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_mode'>mode</span>
   <span class='ivar'>@mode</span>
@@ -1702,12 +1704,12 @@
       <pre class="lines">
 
 
-39
 40
-41</pre>
+41
+42</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 39</span>
+      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 40</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_nthreads'>nthreads</span>
   <span class='ivar'>@nthreads</span>
@@ -1739,7 +1741,6 @@
       <pre class="lines">
 
 
-53
 54
 55
 56
@@ -1756,10 +1757,11 @@
 67
 68
 69
-70</pre>
+70
+71</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 53</span>
+      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 54</span>
 
 <span class='kw'>def</span> <span class='kw'>self</span><span class='period'>.</span><span class='id identifier rubyid_build_index'>build_index</span><span class='lparen'>(</span><span class='id identifier rubyid_file_name'>file_name</span><span class='comma'>,</span> <span class='id identifier rubyid_index_name'>index_name</span> <span class='op'>=</span> <span class='kw'>nil</span><span class='comma'>,</span> <span class='id identifier rubyid_min_shift'>min_shift</span> <span class='op'>=</span> <span class='int'>0</span><span class='comma'>,</span> <span class='id identifier rubyid_threads'>threads</span> <span class='op'>=</span> <span class='int'>0</span><span class='comma'>,</span> <span class='id identifier rubyid_verbose'>verbose</span> <span class='op'>=</span> <span class='kw'>true</span><span class='rparen'>)</span>
   <span class='kw'>if</span> <span class='id identifier rubyid_verbose'>verbose</span>
@@ -1808,7 +1810,6 @@
       <pre class="lines">
 
 
-26
 27
 28
 29
@@ -1819,10 +1820,11 @@
 34
 35
 36
-37</pre>
+37
+38</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 26</span>
+      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 27</span>
 
 <span class='kw'>def</span> <span class='kw'>self</span><span class='period'>.</span><span class='id identifier rubyid_filter_records'>filter_records</span><span class='lparen'>(</span><span class='id identifier rubyid_records'>records</span><span class='comma'>,</span> <span class='label'>required_flags:</span> <span class='int'>0</span><span class='comma'>,</span> <span class='label'>excluded_flags:</span> <span class='int'>0</span><span class='comma'>,</span>
                         <span class='label'>min_mapq:</span> <span class='int'>0</span><span class='comma'>,</span> <span class='label'>tid:</span> <span class='kw'>nil</span><span class='comma'>,</span> <span class='label'>beg:</span> <span class='kw'>nil</span><span class='comma'>,</span> <span class='label'>end_:</span> <span class='kw'>nil</span><span class='rparen'>)</span>
@@ -1856,7 +1858,6 @@
       <pre class="lines">
 
 
-41
 42
 43
 44
@@ -1866,10 +1867,11 @@
 48
 49
 50
-51</pre>
+51
+52</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 41</span>
+      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 42</span>
 
 <span class='kw'>def</span> <span class='kw'>self</span><span class='period'>.</span><span class='id identifier rubyid_open'>open</span><span class='lparen'>(</span><span class='op'>*</span><span class='id identifier rubyid_args'>args</span><span class='comma'>,</span> <span class='op'>**</span><span class='id identifier rubyid_kw'>kw</span><span class='rparen'>)</span>
   <span class='id identifier rubyid_file'>file</span> <span class='op'>=</span> <span class='id identifier rubyid_new'>new</span><span class='lparen'>(</span><span class='op'>*</span><span class='id identifier rubyid_args'>args</span><span class='comma'>,</span> <span class='op'>**</span><span class='id identifier rubyid_kw'>kw</span><span class='rparen'>)</span> <span class='comment'># do not yield
@@ -1908,13 +1910,13 @@
       <pre class="lines">
 
 
-222
-223
-224
-225</pre>
+232
+233
+234
+235</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 222</span>
+      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 232</span>
 
 <span class='kw'>def</span> <span class='op'>&lt;&lt;</span><span class='lparen'>(</span><span class='id identifier rubyid_record'>record</span><span class='rparen'>)</span>
   <span class='id identifier rubyid_write'>write</span><span class='lparen'>(</span><span class='id identifier rubyid_record'>record</span><span class='rparen'>)</span>
@@ -1953,17 +1955,17 @@
       <pre class="lines">
 
 
-247
-248
-249
-250
-251
-252
-253
-254</pre>
+257
+258
+259
+260
+261
+262
+263
+264</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 247</span>
+      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 257</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_aux'>aux</span><span class='lparen'>(</span><span class='id identifier rubyid_tag'>tag</span><span class='rparen'>)</span>
   <span class='id identifier rubyid_check_closed'>check_closed</span>
@@ -1993,17 +1995,17 @@
       <pre class="lines">
 
 
-122
-123
 124
 125
 126
 127
 128
-129</pre>
+129
+130
+131</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 122</span>
+      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 124</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_build_index'>build_index</span><span class='lparen'>(</span><span class='id identifier rubyid_index_name'>index_name</span> <span class='op'>=</span> <span class='kw'>nil</span><span class='comma'>,</span> <span class='label'>min_shift:</span> <span class='int'>0</span><span class='comma'>,</span> <span class='label'>verbose:</span> <span class='kw'>true</span><span class='rparen'>)</span>
   <span class='id identifier rubyid_check_closed'>check_closed</span>
@@ -2058,10 +2060,10 @@
       <pre class="lines">
 
 
-233</pre>
+243</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 233</span>
+      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 243</span>
 
 <span class='id identifier rubyid_define_getter'>define_getter</span> <span class='symbol'>:chrom</span></pre>
     </td>
@@ -2109,10 +2111,10 @@
       <pre class="lines">
 
 
-236</pre>
+246</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 236</span>
+      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 246</span>
 
 <span class='id identifier rubyid_define_getter'>define_getter</span> <span class='symbol'>:cigar</span></pre>
     </td>
@@ -2143,7 +2145,7 @@
     <li>
       
       
-        <span class='type'>(<tt><span class='object_link'><a href="Bam/WriteError.html" title="HTS::Bam::WriteError (class)">WriteError</a></span></tt>)</span>
+        <span class='type'>(<tt><span class='object_link'><a href="Bam/IndexError.html" title="HTS::Bam::IndexError (class)">IndexError</a></span></tt>)</span>
       
       
       
@@ -2157,8 +2159,6 @@
       <pre class="lines">
 
 
-151
-152
 153
 154
 155
@@ -2168,14 +2168,22 @@
 159
 160
 161
-162</pre>
+162
+163
+164
+165
+166
+167</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 151</span>
+      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 153</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_close'>close</span>
   <span class='id identifier rubyid_was_closed'>was_closed</span> <span class='op'>=</span> <span class='id identifier rubyid_closed?'>closed?</span>
   <span class='id identifier rubyid_result'>result</span> <span class='op'>=</span> <span class='ivar'>@native</span><span class='op'>&amp;.</span><span class='id identifier rubyid_close'>close</span>
+  <span class='id identifier rubyid_raise'>raise</span> <span class='const'><span class='object_link'><a href="Bam/IndexError.html" title="HTS::Bam::IndexError (class)">IndexError</a></span></span><span class='comma'>,</span> <span class='tstring'><span class='tstring_beg'>&quot;</span><span class='tstring_content'>Failed to save index </span><span class='embexpr_beg'>#{</span><span class='ivar'>@write_index_path</span><span class='embexpr_end'>}</span><span class='tstring_content'> for </span><span class='embexpr_beg'>#{</span><span class='ivar'>@file_name</span><span class='embexpr_end'>}</span><span class='tstring_end'>&quot;</span></span> <span class='kw'>if</span> <span class='id identifier rubyid_result'>result</span> <span class='op'>==</span> <span class='symbol'>:index_error</span>
+  <span class='kw'>return</span> <span class='kw'>if</span> <span class='id identifier rubyid_result'>result</span> <span class='op'>==</span> <span class='symbol'>:index_handled</span>
+
   <span class='id identifier rubyid_raise'>raise</span> <span class='const'><span class='object_link'><a href="Bam/WriteError.html" title="HTS::Bam::WriteError (class)">WriteError</a></span></span><span class='comma'>,</span> <span class='tstring'><span class='tstring_beg'>&quot;</span><span class='tstring_content'>Failed to close </span><span class='embexpr_beg'>#{</span><span class='ivar'>@file_name</span><span class='embexpr_end'>}</span><span class='tstring_content'>: buffered output may be incomplete</span><span class='tstring_end'>&quot;</span></span> <span class='kw'>if</span> <span class='id identifier rubyid_writing?'>writing?</span> <span class='op'>&amp;&amp;</span> <span class='id identifier rubyid_result'>result</span><span class='op'>&amp;.</span><span class='id identifier rubyid_negative?'>negative?</span>
 
   <span class='kw'>if</span> <span class='id identifier rubyid_writing?'>writing?</span> <span class='op'>&amp;&amp;</span> <span class='ivar'>@auto_index_on_close</span> <span class='op'>&amp;&amp;</span> <span class='op'>!</span><span class='id identifier rubyid_was_closed'>was_closed</span>
@@ -2227,10 +2235,10 @@
       <pre class="lines">
 
 
-164</pre>
+169</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 164</span>
+      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 169</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_closed?'>closed?</span> <span class='op'>=</span> <span class='ivar'>@native</span><span class='period'>.</span><span class='id identifier rubyid_nil?'>nil?</span> <span class='op'>||</span> <span class='ivar'>@native</span><span class='period'>.</span><span class='id identifier rubyid_closed?'>closed?</span></pre>
     </td>
@@ -2263,12 +2271,12 @@ Unlike each.to_a, every element owns its bam1_t storage.</p>
       <pre class="lines">
 
 
-259
-260
-261</pre>
+269
+270
+271</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 259</span>
+      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 269</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_collect_records'>collect_records</span>
   <span class='id identifier rubyid_each'>each</span><span class='lparen'>(</span><span class='label'>copy:</span> <span class='kw'>true</span><span class='rparen'>)</span><span class='period'>.</span><span class='id identifier rubyid_to_a'>to_a</span>
@@ -2309,16 +2317,16 @@ by the next iteration. If you need to retain it, call <code>rec = rec.dup</code>
       <pre class="lines">
 
 
-307
-308
-309
-310
-311
-312
-313</pre>
+317
+318
+319
+320
+321
+322
+323</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 307</span>
+      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 317</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_each'>each</span><span class='lparen'>(</span><span class='label'>copy:</span> <span class='kw'>false</span><span class='comma'>,</span> <span class='op'>&amp;</span><span class='id identifier rubyid_block'>block</span><span class='rparen'>)</span>
   <span class='kw'>if</span> <span class='id identifier rubyid_copy'>copy</span>
@@ -2356,19 +2364,19 @@ by the next iteration. If you need to retain it, call <code>rec = rec.dup</code>
       <pre class="lines">
 
 
-289
-290
-291
-292
-293
-294
-295
-296
-297
-298</pre>
+299
+300
+301
+302
+303
+304
+305
+306
+307
+308</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 289</span>
+      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 299</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_each_aux'>each_aux</span><span class='lparen'>(</span><span class='id identifier rubyid_tag'>tag</span><span class='rparen'>)</span>
   <span class='id identifier rubyid_check_closed'>check_closed</span>
@@ -2409,10 +2417,10 @@ by the next iteration. If you need to retain it, call <code>rec = rec.dup</code>
       <pre class="lines">
 
 
-275</pre>
+285</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 275</span>
+      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 285</span>
 
 <span class='id identifier rubyid_define_iterator'>define_iterator</span> <span class='symbol'>:chrom</span></pre>
     </td>
@@ -2444,10 +2452,10 @@ by the next iteration. If you need to retain it, call <code>rec = rec.dup</code>
       <pre class="lines">
 
 
-278</pre>
+288</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 278</span>
+      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 288</span>
 
 <span class='id identifier rubyid_define_iterator'>define_iterator</span> <span class='symbol'>:cigar</span></pre>
     </td>
@@ -2479,10 +2487,10 @@ by the next iteration. If you need to retain it, call <code>rec = rec.dup</code>
       <pre class="lines">
 
 
-274</pre>
+284</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 274</span>
+      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 284</span>
 
 <span class='id identifier rubyid_define_iterator'>define_iterator</span> <span class='symbol'>:flag</span></pre>
     </td>
@@ -2518,10 +2526,10 @@ by the next iteration. If you need to retain it, call <code>rec = rec.dup</code>
       <pre class="lines">
 
 
-281</pre>
+291</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 281</span>
+      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 291</span>
 
 <span class='id identifier rubyid_define_iterator'>define_iterator</span> <span class='symbol'>:insert_size</span></pre>
     </td>
@@ -2553,10 +2561,10 @@ by the next iteration. If you need to retain it, call <code>rec = rec.dup</code>
       <pre class="lines">
 
 
-277</pre>
+287</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 277</span>
+      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 287</span>
 
 <span class='id identifier rubyid_define_iterator'>define_iterator</span> <span class='symbol'>:mapq</span></pre>
     </td>
@@ -2588,10 +2596,10 @@ by the next iteration. If you need to retain it, call <code>rec = rec.dup</code>
       <pre class="lines">
 
 
-279</pre>
+289</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 279</span>
+      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 289</span>
 
 <span class='id identifier rubyid_define_iterator'>define_iterator</span> <span class='symbol'>:mate_chrom</span></pre>
     </td>
@@ -2627,10 +2635,10 @@ by the next iteration. If you need to retain it, call <code>rec = rec.dup</code>
       <pre class="lines">
 
 
-280</pre>
+290</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 280</span>
+      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 290</span>
 
 <span class='id identifier rubyid_define_iterator'>define_iterator</span> <span class='symbol'>:mate_pos</span></pre>
     </td>
@@ -2662,10 +2670,10 @@ by the next iteration. If you need to retain it, call <code>rec = rec.dup</code>
       <pre class="lines">
 
 
-276</pre>
+286</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 276</span>
+      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 286</span>
 
 <span class='id identifier rubyid_define_iterator'>define_iterator</span> <span class='symbol'>:pos</span></pre>
     </td>
@@ -2697,10 +2705,10 @@ by the next iteration. If you need to retain it, call <code>rec = rec.dup</code>
       <pre class="lines">
 
 
-273</pre>
+283</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 273</span>
+      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 283</span>
 
 <span class='id identifier rubyid_define_iterator'>define_iterator</span> <span class='symbol'>:qname</span></pre>
     </td>
@@ -2732,10 +2740,10 @@ by the next iteration. If you need to retain it, call <code>rec = rec.dup</code>
       <pre class="lines">
 
 
-283</pre>
+293</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 283</span>
+      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 293</span>
 
 <span class='id identifier rubyid_define_iterator'>define_iterator</span> <span class='symbol'>:qual</span></pre>
     </td>
@@ -2767,10 +2775,10 @@ by the next iteration. If you need to retain it, call <code>rec = rec.dup</code>
       <pre class="lines">
 
 
-282</pre>
+292</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 282</span>
+      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 292</span>
 
 <span class='id identifier rubyid_define_iterator'>define_iterator</span> <span class='symbol'>:seq</span></pre>
     </td>
@@ -2793,10 +2801,10 @@ by the next iteration. If you need to retain it, call <code>rec = rec.dup</code>
       <pre class="lines">
 
 
-165</pre>
+170</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 165</span>
+      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 170</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_file_format'>file_format</span> <span class='op'>=</span> <span class='ivar'>@native</span><span class='period'>.</span><span class='id identifier rubyid_file_format'>file_format</span></pre>
     </td>
@@ -2819,10 +2827,10 @@ by the next iteration. If you need to retain it, call <code>rec = rec.dup</code>
       <pre class="lines">
 
 
-166</pre>
+171</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 166</span>
+      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 171</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_file_format_version'>file_format_version</span> <span class='op'>=</span> <span class='ivar'>@native</span><span class='period'>.</span><span class='id identifier rubyid_file_format_version'>file_format_version</span></pre>
     </td>
@@ -2870,10 +2878,10 @@ by the next iteration. If you need to retain it, call <code>rec = rec.dup</code>
       <pre class="lines">
 
 
-232</pre>
+242</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 232</span>
+      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 242</span>
 
 <span class='id identifier rubyid_define_getter'>define_getter</span> <span class='symbol'>:flag</span></pre>
     </td>
@@ -2918,14 +2926,14 @@ by the next iteration. If you need to retain it, call <code>rec = rec.dup</code>
       <pre class="lines">
 
 
-145
-146
 147
 148
-149</pre>
+149
+150
+151</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 145</span>
+      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 147</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_index_loaded?'>index_loaded?</span>
   <span class='id identifier rubyid_check_closed'>check_closed</span>
@@ -2981,10 +2989,10 @@ by the next iteration. If you need to retain it, call <code>rec = rec.dup</code>
       <pre class="lines">
 
 
-239</pre>
+249</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 239</span>
+      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 249</span>
 
 <span class='id identifier rubyid_define_getter'>define_getter</span> <span class='symbol'>:insert_size</span></pre>
     </td>
@@ -3029,14 +3037,14 @@ by the next iteration. If you need to retain it, call <code>rec = rec.dup</code>
       <pre class="lines">
 
 
-131
-132
 133
 134
-135</pre>
+135
+136
+137</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 131</span>
+      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 133</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_load_index'>load_index</span><span class='lparen'>(</span><span class='id identifier rubyid_index_name'>index_name</span> <span class='op'>=</span> <span class='kw'>nil</span><span class='rparen'>)</span>
   <span class='kw'>return</span> <span class='kw'>self</span> <span class='kw'>if</span> <span class='id identifier rubyid_try_load_index'>try_load_index</span><span class='lparen'>(</span><span class='id identifier rubyid_index_name'>index_name</span><span class='rparen'>)</span>
@@ -3088,10 +3096,10 @@ by the next iteration. If you need to retain it, call <code>rec = rec.dup</code>
       <pre class="lines">
 
 
-235</pre>
+245</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 235</span>
+      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 245</span>
 
 <span class='id identifier rubyid_define_getter'>define_getter</span> <span class='symbol'>:mapq</span></pre>
     </td>
@@ -3139,10 +3147,10 @@ by the next iteration. If you need to retain it, call <code>rec = rec.dup</code>
       <pre class="lines">
 
 
-237</pre>
+247</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 237</span>
+      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 247</span>
 
 <span class='id identifier rubyid_define_getter'>define_getter</span> <span class='symbol'>:mate_chrom</span></pre>
     </td>
@@ -3194,10 +3202,10 @@ by the next iteration. If you need to retain it, call <code>rec = rec.dup</code>
       <pre class="lines">
 
 
-238</pre>
+248</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 238</span>
+      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 248</span>
 
 <span class='id identifier rubyid_define_getter'>define_getter</span> <span class='symbol'>:mate_pos</span></pre>
     </td>
@@ -3293,21 +3301,21 @@ Without a block, returns an Enumerator over a live Pileup instance; caller shoul
       <pre class="lines">
 
 
-362
-363
-364
-365
-366
-367
-368
-369
-370
-371
 372
-373</pre>
+373
+374
+375
+376
+377
+378
+379
+380
+381
+382
+383</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 362</span>
+      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 372</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_pileup'>pileup</span><span class='lparen'>(</span><span class='id identifier rubyid_region'>region</span> <span class='op'>=</span> <span class='kw'>nil</span><span class='comma'>,</span> <span class='id identifier rubyid_beg'>beg</span> <span class='op'>=</span> <span class='kw'>nil</span><span class='comma'>,</span> <span class='label'>end_:</span> <span class='kw'>nil</span><span class='comma'>,</span> <span class='label'>maxcnt:</span> <span class='kw'>nil</span><span class='comma'>,</span> <span class='op'>&amp;</span><span class='id identifier rubyid_block'>block</span><span class='rparen'>)</span>
   <span class='id identifier rubyid_check_closed'>check_closed</span>
@@ -3366,10 +3374,10 @@ Without a block, returns an Enumerator over a live Pileup instance; caller shoul
       <pre class="lines">
 
 
-234</pre>
+244</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 234</span>
+      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 244</span>
 
 <span class='id identifier rubyid_define_getter'>define_getter</span> <span class='symbol'>:pos</span></pre>
     </td>
@@ -3417,10 +3425,10 @@ Without a block, returns an Enumerator over a live Pileup instance; caller shoul
       <pre class="lines">
 
 
-231</pre>
+241</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 231</span>
+      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 241</span>
 
 <span class='id identifier rubyid_define_getter'>define_getter</span> <span class='symbol'>:qname</span></pre>
     </td>
@@ -3468,10 +3476,10 @@ Without a block, returns an Enumerator over a live Pileup instance; caller shoul
       <pre class="lines">
 
 
-241</pre>
+251</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 241</span>
+      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 251</span>
 
 <span class='id identifier rubyid_define_getter'>define_getter</span> <span class='symbol'>:qual</span></pre>
     </td>
@@ -3590,16 +3598,6 @@ See <span class='object_link'><a href="#each-instance_method" title="HTS::Bam#ea
       <pre class="lines">
 
 
-331
-332
-333
-334
-335
-336
-337
-338
-339
-340
 341
 342
 343
@@ -3611,10 +3609,20 @@ See <span class='object_link'><a href="#each-instance_method" title="HTS::Bam#ea
 349
 350
 351
-352</pre>
+352
+353
+354
+355
+356
+357
+358
+359
+360
+361
+362</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 331</span>
+      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 341</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_query'>query</span><span class='lparen'>(</span><span class='id identifier rubyid_region'>region</span><span class='comma'>,</span> <span class='id identifier rubyid_beg'>beg</span> <span class='op'>=</span> <span class='kw'>nil</span><span class='comma'>,</span> <span class='id identifier rubyid_end_'>end_</span> <span class='op'>=</span> <span class='kw'>nil</span><span class='comma'>,</span> <span class='label'>copy:</span> <span class='kw'>false</span><span class='comma'>,</span> <span class='op'>&amp;</span><span class='id identifier rubyid_block'>block</span><span class='rparen'>)</span>
   <span class='id identifier rubyid_check_closed'>check_closed</span>
@@ -3658,17 +3666,17 @@ See <span class='object_link'><a href="#each-instance_method" title="HTS::Bam#ea
       <pre class="lines">
 
 
-184
-185
-186
-187
-188
 189
 190
-191</pre>
+191
+192
+193
+194
+195
+196</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 184</span>
+      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 189</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_rewind'>rewind</span>
   <span class='id identifier rubyid_raise'>raise</span> <span class='tstring'><span class='tstring_beg'>&quot;</span><span class='tstring_content'>Cannot rewind: no start position</span><span class='tstring_end'>&quot;</span></span> <span class='kw'>unless</span> <span class='ivar'>@start_position</span>
@@ -3698,10 +3706,10 @@ See <span class='object_link'><a href="#each-instance_method" title="HTS::Bam#ea
       <pre class="lines">
 
 
-181</pre>
+186</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 181</span>
+      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 186</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_seek'>seek</span><span class='lparen'>(</span><span class='id identifier rubyid_offset'>offset</span><span class='rparen'>)</span> <span class='op'>=</span> <span class='ivar'>@native</span><span class='period'>.</span><span class='id identifier rubyid_seek'>seek</span><span class='lparen'>(</span><span class='id identifier rubyid_offset'>offset</span><span class='rparen'>)</span></pre>
     </td>
@@ -3749,10 +3757,10 @@ See <span class='object_link'><a href="#each-instance_method" title="HTS::Bam#ea
       <pre class="lines">
 
 
-240</pre>
+250</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 240</span>
+      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 250</span>
 
 <span class='id identifier rubyid_define_getter'>define_getter</span> <span class='symbol'>:seq</span></pre>
     </td>
@@ -3797,21 +3805,21 @@ See <span class='object_link'><a href="#each-instance_method" title="HTS::Bam#ea
       <pre class="lines">
 
 
-168
-169
-170
-171
-172
 173
 174
 175
 176
 177
 178
-179</pre>
+179
+180
+181
+182
+183
+184</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 168</span>
+      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 173</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_set_threads'>set_threads</span><span class='lparen'>(</span><span class='id identifier rubyid_n'>n</span> <span class='op'>=</span> <span class='kw'>nil</span><span class='rparen'>)</span>
   <span class='kw'>if</span> <span class='id identifier rubyid_n'>n</span><span class='period'>.</span><span class='id identifier rubyid_nil?'>nil?</span>
@@ -3845,10 +3853,10 @@ See <span class='object_link'><a href="#each-instance_method" title="HTS::Bam#ea
       <pre class="lines">
 
 
-182</pre>
+187</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 182</span>
+      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 187</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_tell'>tell</span> <span class='op'>=</span> <span class='ivar'>@native</span><span class='period'>.</span><span class='id identifier rubyid_tell'>tell</span></pre>
     </td>
@@ -3882,12 +3890,12 @@ otherwise refer to the same native bam1_t buffer.</p>
       <pre class="lines">
 
 
-266
-267
-268</pre>
+276
+277
+278</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 266</span>
+      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 276</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_to_a'>to_a</span>
   <span class='id identifier rubyid_collect_records'>collect_records</span>
@@ -3912,16 +3920,16 @@ otherwise refer to the same native bam1_t buffer.</p>
       <pre class="lines">
 
 
-137
-138
 139
 140
 141
 142
-143</pre>
+143
+144
+145</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 137</span>
+      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 139</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_try_load_index'>try_load_index</span><span class='lparen'>(</span><span class='id identifier rubyid_index_name'>index_name</span> <span class='op'>=</span> <span class='kw'>nil</span><span class='rparen'>)</span>
   <span class='id identifier rubyid_check_closed'>check_closed</span>
@@ -3944,29 +3952,53 @@ otherwise refer to the same native bam1_t buffer.</p>
   
 
   
-</h3><table class="source_code">
+</h3><div class="docstring">
+  <div class="discussion">
+    
+
+  </div>
+</div>
+<div class="tags">
+  
+<p class="tag_title">Raises:</p>
+<ul class="raise">
+  
+    <li>
+      
+      
+        <span class='type'>(<tt><span class='object_link'><a href="Bam/WriteError.html" title="HTS::Bam::WriteError (class)">WriteError</a></span></tt>)</span>
+      
+      
+      
+    </li>
+  
+</ul>
+
+</div><table class="source_code">
   <tr>
     <td>
       <pre class="lines">
 
 
-213
-214
-215
-216
-217
-218
-219
-220</pre>
+222
+223
+224
+225
+226
+227
+228
+229
+230</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 213</span>
+      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 222</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_write'>write</span><span class='lparen'>(</span><span class='id identifier rubyid_record'>record</span><span class='rparen'>)</span>
   <span class='id identifier rubyid_check_closed'>check_closed</span>
 
-  <span class='id identifier rubyid_r'>r</span> <span class='op'>=</span> <span class='ivar'>@native</span><span class='period'>.</span><span class='id identifier rubyid_write'>write</span><span class='lparen'>(</span><span class='id identifier rubyid_header'>header</span><span class='period'>.</span><span class='id identifier rubyid___send__'>__send__</span><span class='lparen'>(</span><span class='symbol'>:native_handle</span><span class='rparen'>)</span><span class='comma'>,</span> <span class='id identifier rubyid_record'>record</span><span class='period'>.</span><span class='id identifier rubyid___send__'>__send__</span><span class='lparen'>(</span><span class='symbol'>:native_handle</span><span class='rparen'>)</span><span class='rparen'>)</span>
-  <span class='id identifier rubyid_raise'>raise</span> <span class='tstring'><span class='tstring_beg'>&quot;</span><span class='tstring_content'>Failed to write record</span><span class='tstring_end'>&quot;</span></span> <span class='kw'>if</span> <span class='id identifier rubyid_r'>r</span> <span class='op'>&lt;</span> <span class='int'>0</span>
+  <span class='id identifier rubyid_result'>result</span> <span class='op'>=</span> <span class='ivar'>@native</span><span class='period'>.</span><span class='id identifier rubyid_write'>write</span><span class='lparen'>(</span><span class='id identifier rubyid_header'>header</span><span class='period'>.</span><span class='id identifier rubyid___send__'>__send__</span><span class='lparen'>(</span><span class='symbol'>:native_handle</span><span class='rparen'>)</span><span class='comma'>,</span> <span class='id identifier rubyid_record'>record</span><span class='period'>.</span><span class='id identifier rubyid___send__'>__send__</span><span class='lparen'>(</span><span class='symbol'>:native_handle</span><span class='rparen'>)</span><span class='rparen'>)</span>
+  <span class='id identifier rubyid_raise'>raise</span> <span class='const'><span class='object_link'><a href="Bam/WriteError.html" title="HTS::Bam::WriteError (class)">WriteError</a></span></span><span class='comma'>,</span> <span class='tstring'><span class='tstring_beg'>&quot;</span><span class='tstring_content'>Failed to write record for </span><span class='embexpr_beg'>#{</span><span class='ivar'>@file_name</span><span class='embexpr_end'>}</span><span class='tstring_end'>&quot;</span></span> <span class='kw'>if</span> <span class='id identifier rubyid_result'>result</span> <span class='op'>==</span> <span class='symbol'>:indexed_write_error</span>
+  <span class='id identifier rubyid_raise'>raise</span> <span class='tstring'><span class='tstring_beg'>&quot;</span><span class='tstring_content'>Failed to write record</span><span class='tstring_end'>&quot;</span></span> <span class='kw'>if</span> <span class='id identifier rubyid_result'>result</span><span class='period'>.</span><span class='id identifier rubyid_negative?'>negative?</span>
 
   <span class='kw'>nil</span>
 <span class='kw'>end</span></pre>
@@ -3984,28 +4016,58 @@ otherwise refer to the same native bam1_t buffer.</p>
   
 
   
-</h3><table class="source_code">
+</h3><div class="docstring">
+  <div class="discussion">
+    
+
+  </div>
+</div>
+<div class="tags">
+  
+<p class="tag_title">Raises:</p>
+<ul class="raise">
+  
+    <li>
+      
+      
+        <span class='type'>(<tt><span class='object_link'><a href="Bam/IndexError.html" title="HTS::Bam::IndexError (class)">IndexError</a></span></tt>)</span>
+      
+      
+      
+    </li>
+  
+</ul>
+
+</div><table class="source_code">
   <tr>
     <td>
       <pre class="lines">
 
 
-201
-202
-203
-204
-205
 206
-207</pre>
+207
+208
+209
+210
+211
+212
+213
+214
+215
+216</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 201</span>
+      <pre class="code"><span class="info file"># File 'lib/hts/bam.rb', line 206</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_write_header'>write_header</span><span class='lparen'>(</span><span class='id identifier rubyid_header'>header</span><span class='rparen'>)</span>
   <span class='id identifier rubyid_check_closed'>check_closed</span>
 
-  <span class='ivar'>@header</span> <span class='op'>=</span> <span class='id identifier rubyid_header'>header</span><span class='period'>.</span><span class='id identifier rubyid_dup'>dup</span>
-  <span class='ivar'>@native</span><span class='period'>.</span><span class='id identifier rubyid_write_header'>write_header</span><span class='lparen'>(</span><span class='id identifier rubyid_header'>header</span><span class='period'>.</span><span class='id identifier rubyid___send__'>__send__</span><span class='lparen'>(</span><span class='symbol'>:native_handle</span><span class='rparen'>)</span><span class='rparen'>)</span>
+  <span class='id identifier rubyid_output_header'>output_header</span> <span class='op'>=</span> <span class='id identifier rubyid_header'>header</span><span class='period'>.</span><span class='id identifier rubyid_dup'>dup</span>
+  <span class='id identifier rubyid_result'>result</span> <span class='op'>=</span> <span class='ivar'>@native</span><span class='period'>.</span><span class='id identifier rubyid_write_header'>write_header</span><span class='lparen'>(</span><span class='id identifier rubyid_output_header'>output_header</span><span class='period'>.</span><span class='id identifier rubyid___send__'>__send__</span><span class='lparen'>(</span><span class='symbol'>:native_handle</span><span class='rparen'>)</span><span class='comma'>,</span> <span class='ivar'>@write_index_path</span><span class='rparen'>)</span>
+  <span class='id identifier rubyid_raise'>raise</span> <span class='const'><span class='object_link'><a href="Bam/IndexError.html" title="HTS::Bam::IndexError (class)">IndexError</a></span></span><span class='comma'>,</span> <span class='tstring'><span class='tstring_beg'>&quot;</span><span class='tstring_content'>Failed to initialize index </span><span class='embexpr_beg'>#{</span><span class='ivar'>@write_index_path</span><span class='embexpr_end'>}</span><span class='tstring_content'> for </span><span class='embexpr_beg'>#{</span><span class='ivar'>@file_name</span><span class='embexpr_end'>}</span><span class='tstring_end'>&quot;</span></span> <span class='kw'>if</span> <span class='id identifier rubyid_result'>result</span> <span class='op'>==</span> <span class='symbol'>:index_error</span>
+  <span class='id identifier rubyid_raise'>raise</span> <span class='const'><span class='object_link'><a href="Bam/WriteError.html" title="HTS::Bam::WriteError (class)">WriteError</a></span></span><span class='comma'>,</span> <span class='tstring'><span class='tstring_beg'>&quot;</span><span class='tstring_content'>Failed to write SAM/BAM header</span><span class='tstring_end'>&quot;</span></span> <span class='kw'>if</span> <span class='id identifier rubyid_result'>result</span><span class='period'>.</span><span class='id identifier rubyid_negative?'>negative?</span>
+
+  <span class='ivar'>@header</span> <span class='op'>=</span> <span class='id identifier rubyid_output_header'>output_header</span>
   <span class='kw'>nil</span>
 <span class='kw'>end</span></pre>
     </td>
@@ -4018,7 +4080,7 @@ otherwise refer to the same native bam1_t buffer.</p>
 </div>
 
       <div id="footer">
-  Generated on Wed Dec  9 01:51:30 2026 by
+  Generated on Wed Dec  9 03:11:09 2026 by
   <a href="https://yardoc.org" title="Yay! A Ruby Documentation Tool" target="_parent">yard</a>
   0.9.46 (ruby-4.0.10).
 </div>

@@ -250,6 +250,28 @@
         <li class="public ">
   <span class="summary_signature">
     
+      <a href="#build_index-class_method" title="build_index (class method)">.<strong>build_index</strong>(file_name, index_name = nil, min_shift: 0, threads: 0, verbose: true, preset: :vcf)  &#x21d2; Object </a>
+    
+
+    
+  </span>
+  
+  
+  
+  
+  
+  
+  
+
+  
+    <span class="summary_desc"><div class='inline'><p>Build an index for a BGZF-compressed VCF, BED, GFF, SAM, or PSL table.</p></div></span>
+  
+</li>
+
+      
+        <li class="public ">
+  <span class="summary_signature">
+    
       <a href="#open-class_method" title="open (class method)">.<strong>open</strong>(*args, **kw)  &#x21d2; Object </a>
     
 
@@ -282,7 +304,7 @@
         <li class="public ">
   <span class="summary_signature">
     
-      <a href="#build_index-instance_method" title="#build_index (instance method)">#<strong>build_index</strong>(index_name = nil, min_shift: 0)  &#x21d2; Object </a>
+      <a href="#build_index-instance_method" title="#build_index (instance method)">#<strong>build_index</strong>(index_name = nil, min_shift: 0, verbose: true, preset: :vcf)  &#x21d2; Object </a>
     
 
     
@@ -480,7 +502,7 @@
         <li class="public ">
   <span class="summary_signature">
     
-      <a href="#initialize-instance_method" title="#initialize (instance method)">#<strong>initialize</strong>(file_name, index: nil, threads: nil, build_index: false)  &#x21d2; Tabix </a>
+      <a href="#initialize-instance_method" title="#initialize (instance method)">#<strong>initialize</strong>(file_name, index: nil, threads: nil, build_index: false, preset: :vcf)  &#x21d2; Tabix </a>
     
 
     
@@ -673,7 +695,7 @@
     <div class="method_details first">
   <h3 class="signature first" id="initialize-instance_method">
   
-    #<strong>initialize</strong>(file_name, index: nil, threads: nil, build_index: false)  &#x21d2; <tt><span class='object_link'><a href="" title="HTS::Tabix (class)">Tabix</a></span></tt> 
+    #<strong>initialize</strong>(file_name, index: nil, threads: nil, build_index: false, preset: :vcf)  &#x21d2; <tt><span class='object_link'><a href="" title="HTS::Tabix (class)">Tabix</a></span></tt> 
   
 
   
@@ -694,12 +716,6 @@
       <pre class="lines">
 
 
-29
-30
-31
-32
-33
-34
 35
 36
 37
@@ -717,12 +733,22 @@
 49
 50
 51
-52</pre>
+52
+53
+54
+55
+56
+57
+58
+59
+60
+61
+62</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/hts/tabix.rb', line 29</span>
+      <pre class="code"><span class="info file"># File 'lib/hts/tabix.rb', line 35</span>
 
-<span class='kw'>def</span> <span class='id identifier rubyid_initialize'>initialize</span><span class='lparen'>(</span><span class='id identifier rubyid_file_name'>file_name</span><span class='comma'>,</span> <span class='label'>index:</span> <span class='kw'>nil</span><span class='comma'>,</span> <span class='label'>threads:</span> <span class='kw'>nil</span><span class='comma'>,</span> <span class='label'>build_index:</span> <span class='kw'>false</span><span class='rparen'>)</span>
+<span class='kw'>def</span> <span class='id identifier rubyid_initialize'>initialize</span><span class='lparen'>(</span><span class='id identifier rubyid_file_name'>file_name</span><span class='comma'>,</span> <span class='label'>index:</span> <span class='kw'>nil</span><span class='comma'>,</span> <span class='label'>threads:</span> <span class='kw'>nil</span><span class='comma'>,</span> <span class='label'>build_index:</span> <span class='kw'>false</span><span class='comma'>,</span> <span class='label'>preset:</span> <span class='symbol'>:vcf</span><span class='rparen'>)</span>
   <span class='kw'>if</span> <span class='id identifier rubyid_block_given?'>block_given?</span>
     <span class='id identifier rubyid_message'>message</span> <span class='op'>=</span> <span class='tstring'><span class='tstring_beg'>&quot;</span><span class='tstring_content'>HTS::Tabix.new() does not take block; Please use HTS::Tabix.open() instead</span><span class='tstring_end'>&quot;</span></span>
     <span class='id identifier rubyid_raise'>raise</span> <span class='id identifier rubyid_message'>message</span>
@@ -732,6 +758,7 @@
 </span>
   <span class='ivar'>@file_name</span>  <span class='op'>=</span> <span class='id identifier rubyid_file_name'>file_name</span>
   <span class='ivar'>@index_name</span> <span class='op'>=</span> <span class='id identifier rubyid_index'>index</span>
+  <span class='ivar'>@built_index_path</span> <span class='op'>=</span> <span class='kw'>nil</span>
   <span class='ivar'>@mode</span>       <span class='op'>=</span> <span class='tstring'><span class='tstring_beg'>&quot;</span><span class='tstring_content'>r</span><span class='tstring_end'>&quot;</span></span>
   <span class='ivar'>@nthreads</span>   <span class='op'>=</span> <span class='id identifier rubyid_threads'>threads</span>
   <span class='ivar'>@index_load_attempted</span> <span class='op'>=</span> <span class='kw'>false</span>
@@ -740,11 +767,14 @@
   <span class='id identifier rubyid_set_threads'>set_threads</span><span class='lparen'>(</span><span class='id identifier rubyid_threads'>threads</span><span class='rparen'>)</span> <span class='kw'>if</span> <span class='id identifier rubyid_threads'>threads</span>
 
   <span class='kw'>if</span> <span class='id identifier rubyid_build_index'>build_index</span>
-    <span class='id identifier rubyid_build_index'>build_index</span><span class='lparen'>(</span><span class='id identifier rubyid_index'>index</span><span class='rparen'>)</span>
+    <span class='id identifier rubyid_build_index'>build_index</span><span class='lparen'>(</span><span class='id identifier rubyid_index'>index</span><span class='comma'>,</span> <span class='label'>preset:</span><span class='rparen'>)</span>
     <span class='id identifier rubyid_load_index'>load_index</span><span class='lparen'>(</span><span class='id identifier rubyid_index'>index</span><span class='rparen'>)</span>
   <span class='kw'>elsif</span> <span class='id identifier rubyid_index'>index</span>
     <span class='id identifier rubyid_load_index'>load_index</span><span class='lparen'>(</span><span class='id identifier rubyid_index'>index</span><span class='rparen'>)</span>
   <span class='kw'>end</span>
+<span class='kw'>rescue</span> <span class='const'>StandardError</span>
+  <span class='ivar'>@native</span><span class='op'>&amp;.</span><span class='id identifier rubyid_close'>close</span>
+  <span class='id identifier rubyid_raise'>raise</span>
 <span class='kw'>end</span></pre>
     </td>
   </tr>
@@ -928,7 +958,48 @@
 
     
       <div class="method_details first">
-  <h3 class="signature first" id="open-class_method">
+  <h3 class="signature first" id="build_index-class_method">
+  
+    .<strong>build_index</strong>(file_name, index_name = nil, min_shift: 0, threads: 0, verbose: true, preset: :vcf)  &#x21d2; <tt>Object</tt> 
+  
+
+  
+
+  
+</h3><div class="docstring">
+  <div class="discussion">
+    <p>Build an index for a BGZF-compressed VCF, BED, GFF, SAM, or PSL table.</p>
+
+  </div>
+</div>
+<div class="tags">
+  
+
+</div><table class="source_code">
+  <tr>
+    <td>
+      <pre class="lines">
+
+
+30
+31
+32
+33</pre>
+    </td>
+    <td>
+      <pre class="code"><span class="info file"># File 'lib/hts/tabix.rb', line 30</span>
+
+<span class='kw'>def</span> <span class='kw'>self</span><span class='period'>.</span><span class='id identifier rubyid_build_index'>build_index</span><span class='lparen'>(</span><span class='id identifier rubyid_file_name'>file_name</span><span class='comma'>,</span> <span class='id identifier rubyid_index_name'>index_name</span> <span class='op'>=</span> <span class='kw'>nil</span><span class='comma'>,</span> <span class='label'>min_shift:</span> <span class='int'>0</span><span class='comma'>,</span> <span class='label'>threads:</span> <span class='int'>0</span><span class='comma'>,</span> <span class='label'>verbose:</span> <span class='kw'>true</span><span class='comma'>,</span> <span class='label'>preset:</span> <span class='symbol'>:vcf</span><span class='rparen'>)</span>
+  <span class='id identifier rubyid_warn'>warn</span><span class='lparen'>(</span><span class='id identifier rubyid_index_name'>index_name</span> <span class='op'>?</span> <span class='tstring'><span class='tstring_beg'>&quot;</span><span class='tstring_content'>Create index for </span><span class='embexpr_beg'>#{</span><span class='id identifier rubyid_file_name'>file_name</span><span class='embexpr_end'>}</span><span class='tstring_content'> to </span><span class='embexpr_beg'>#{</span><span class='id identifier rubyid_index_name'>index_name</span><span class='embexpr_end'>}</span><span class='tstring_end'>&quot;</span></span> <span class='op'>:</span> <span class='tstring'><span class='tstring_beg'>&quot;</span><span class='tstring_content'>Create index for </span><span class='embexpr_beg'>#{</span><span class='id identifier rubyid_file_name'>file_name</span><span class='embexpr_end'>}</span><span class='tstring_end'>&quot;</span></span><span class='rparen'>)</span> <span class='kw'>if</span> <span class='id identifier rubyid_verbose'>verbose</span>
+  <span class='const'><span class='object_link'><a href="Native.html" title="HTS::Native (module)">Native</a></span></span><span class='op'>::</span><span class='const'>TabixHandle</span><span class='period'>.</span><span class='id identifier rubyid_build'>build</span><span class='lparen'>(</span><span class='id identifier rubyid_file_name'>file_name</span><span class='comma'>,</span> <span class='id identifier rubyid_index_name'>index_name</span><span class='comma'>,</span> <span class='id identifier rubyid_min_shift'>min_shift</span><span class='comma'>,</span> <span class='id identifier rubyid_threads'>threads</span><span class='comma'>,</span> <span class='id identifier rubyid_preset'>preset</span><span class='period'>.</span><span class='id identifier rubyid_to_s'>to_s</span><span class='period'>.</span><span class='id identifier rubyid_downcase'>downcase</span><span class='rparen'>)</span>
+<span class='kw'>end</span></pre>
+    </td>
+  </tr>
+</table>
+</div>
+    
+      <div class="method_details ">
+  <h3 class="signature " id="open-class_method">
   
     .<strong>open</strong>(*args, **kw)  &#x21d2; <tt>Object</tt> 
   
@@ -982,7 +1053,7 @@
       <div class="method_details first">
   <h3 class="signature first" id="build_index-instance_method">
   
-    #<strong>build_index</strong>(index_name = nil, min_shift: 0)  &#x21d2; <tt>Object</tt> 
+    #<strong>build_index</strong>(index_name = nil, min_shift: 0, verbose: true, preset: :vcf)  &#x21d2; <tt>Object</tt> 
   
 
   
@@ -994,16 +1065,6 @@
       <pre class="lines">
 
 
-54
-55
-56
-57
-58
-59
-60
-61
-62
-63
 64
 65
 66
@@ -1012,36 +1073,16 @@
 69
 70
 71
-72
-73
-74
-75
-76
-77</pre>
+72</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/hts/tabix.rb', line 54</span>
+      <pre class="code"><span class="info file"># File 'lib/hts/tabix.rb', line 64</span>
 
-<span class='kw'>def</span> <span class='id identifier rubyid_build_index'>build_index</span><span class='lparen'>(</span><span class='id identifier rubyid_index_name'>index_name</span> <span class='op'>=</span> <span class='kw'>nil</span><span class='comma'>,</span> <span class='label'>min_shift:</span> <span class='int'>0</span><span class='rparen'>)</span>
+<span class='kw'>def</span> <span class='id identifier rubyid_build_index'>build_index</span><span class='lparen'>(</span><span class='id identifier rubyid_index_name'>index_name</span> <span class='op'>=</span> <span class='kw'>nil</span><span class='comma'>,</span> <span class='label'>min_shift:</span> <span class='int'>0</span><span class='comma'>,</span> <span class='label'>verbose:</span> <span class='kw'>true</span><span class='comma'>,</span> <span class='label'>preset:</span> <span class='symbol'>:vcf</span><span class='rparen'>)</span>
   <span class='id identifier rubyid_check_closed'>check_closed</span>
 
-  <span class='kw'>if</span> <span class='id identifier rubyid_index_name'>index_name</span>
-    <span class='id identifier rubyid_warn'>warn</span> <span class='tstring'><span class='tstring_beg'>&quot;</span><span class='tstring_content'>Create index for </span><span class='embexpr_beg'>#{</span><span class='ivar'>@file_name</span><span class='embexpr_end'>}</span><span class='tstring_content'> to </span><span class='embexpr_beg'>#{</span><span class='id identifier rubyid_index_name'>index_name</span><span class='embexpr_end'>}</span><span class='tstring_end'>&quot;</span></span>
-    <span class='kw'>case</span> <span class='const'><span class='object_link'><a href="Native.html" title="HTS::Native (module)">Native</a></span></span><span class='op'>::</span><span class='const'>TabixHandle</span><span class='period'>.</span><span class='id identifier rubyid_build'>build</span><span class='lparen'>(</span><span class='ivar'>@file_name</span><span class='comma'>,</span> <span class='id identifier rubyid_index_name'>index_name</span><span class='comma'>,</span> <span class='id identifier rubyid_min_shift'>min_shift</span><span class='rparen'>)</span>
-    <span class='kw'>when</span> <span class='int'>0</span> <span class='comment'># successful
-</span>    <span class='kw'>when</span> <span class='op'>-</span><span class='int'>1</span> <span class='kw'>then</span> <span class='id identifier rubyid_raise'>raise</span> <span class='tstring'><span class='tstring_beg'>&quot;</span><span class='tstring_content'>general failure</span><span class='tstring_end'>&quot;</span></span>
-    <span class='kw'>when</span> <span class='op'>-</span><span class='int'>2</span> <span class='kw'>then</span> <span class='id identifier rubyid_raise'>raise</span> <span class='tstring'><span class='tstring_beg'>&quot;</span><span class='tstring_content'>compression not BGZF</span><span class='tstring_end'>&quot;</span></span>
-    <span class='kw'>else</span> <span class='id identifier rubyid_raise'>raise</span> <span class='tstring'><span class='tstring_beg'>&quot;</span><span class='tstring_content'>unknown error</span><span class='tstring_end'>&quot;</span></span>
-    <span class='kw'>end</span>
-  <span class='kw'>else</span>
-    <span class='id identifier rubyid_warn'>warn</span> <span class='tstring'><span class='tstring_beg'>&quot;</span><span class='tstring_content'>Create index for </span><span class='embexpr_beg'>#{</span><span class='ivar'>@file_name</span><span class='embexpr_end'>}</span><span class='tstring_end'>&quot;</span></span>
-    <span class='kw'>case</span> <span class='const'><span class='object_link'><a href="Native.html" title="HTS::Native (module)">Native</a></span></span><span class='op'>::</span><span class='const'>TabixHandle</span><span class='period'>.</span><span class='id identifier rubyid_build'>build</span><span class='lparen'>(</span><span class='ivar'>@file_name</span><span class='comma'>,</span> <span class='kw'>nil</span><span class='comma'>,</span> <span class='id identifier rubyid_min_shift'>min_shift</span><span class='rparen'>)</span>
-    <span class='kw'>when</span> <span class='int'>0</span> <span class='comment'># successful
-</span>    <span class='kw'>when</span> <span class='op'>-</span><span class='int'>1</span> <span class='kw'>then</span> <span class='id identifier rubyid_raise'>raise</span> <span class='tstring'><span class='tstring_beg'>&quot;</span><span class='tstring_content'>general failure</span><span class='tstring_end'>&quot;</span></span>
-    <span class='kw'>when</span> <span class='op'>-</span><span class='int'>2</span> <span class='kw'>then</span> <span class='id identifier rubyid_raise'>raise</span> <span class='tstring'><span class='tstring_beg'>&quot;</span><span class='tstring_content'>compression not BGZF</span><span class='tstring_end'>&quot;</span></span>
-    <span class='kw'>else</span> <span class='id identifier rubyid_raise'>raise</span> <span class='tstring'><span class='tstring_beg'>&quot;</span><span class='tstring_content'>unknown error</span><span class='tstring_end'>&quot;</span></span>
-    <span class='kw'>end</span>
-  <span class='kw'>end</span>
+  <span class='id identifier rubyid_warn'>warn</span><span class='lparen'>(</span><span class='id identifier rubyid_index_name'>index_name</span> <span class='op'>?</span> <span class='tstring'><span class='tstring_beg'>&quot;</span><span class='tstring_content'>Create index for </span><span class='embexpr_beg'>#{</span><span class='ivar'>@file_name</span><span class='embexpr_end'>}</span><span class='tstring_content'> to </span><span class='embexpr_beg'>#{</span><span class='id identifier rubyid_index_name'>index_name</span><span class='embexpr_end'>}</span><span class='tstring_end'>&quot;</span></span> <span class='op'>:</span> <span class='tstring'><span class='tstring_beg'>&quot;</span><span class='tstring_content'>Create index for </span><span class='embexpr_beg'>#{</span><span class='ivar'>@file_name</span><span class='embexpr_end'>}</span><span class='tstring_end'>&quot;</span></span><span class='rparen'>)</span> <span class='kw'>if</span> <span class='id identifier rubyid_verbose'>verbose</span>
+  <span class='ivar'>@built_index_path</span> <span class='op'>=</span> <span class='ivar'>@native</span><span class='period'>.</span><span class='id identifier rubyid_build_index'>build_index</span><span class='lparen'>(</span><span class='id identifier rubyid_index_name'>index_name</span><span class='comma'>,</span> <span class='id identifier rubyid_min_shift'>min_shift</span><span class='comma'>,</span> <span class='ivar'>@nthreads</span> <span class='op'>||</span> <span class='int'>0</span><span class='comma'>,</span> <span class='id identifier rubyid_preset'>preset</span><span class='period'>.</span><span class='id identifier rubyid_to_s'>to_s</span><span class='period'>.</span><span class='id identifier rubyid_downcase'>downcase</span><span class='rparen'>)</span>
   <span class='ivar'>@index_name</span> <span class='op'>=</span> <span class='id identifier rubyid_index_name'>index_name</span>
   <span class='ivar'>@index_load_attempted</span> <span class='op'>=</span> <span class='kw'>false</span>
   <span class='kw'>self</span> <span class='comment'># for method chaining
@@ -1066,14 +1107,14 @@
       <pre class="lines">
 
 
-152
-153
-154
-155
-156</pre>
+147
+148
+149
+150
+151</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/hts/tabix.rb', line 152</span>
+      <pre class="code"><span class="info file"># File 'lib/hts/tabix.rb', line 147</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_close'>close</span>
   <span class='kw'>return</span> <span class='kw'>if</span> <span class='id identifier rubyid_closed?'>closed?</span>
@@ -1122,12 +1163,12 @@
       <pre class="lines">
 
 
-158
-159
-160</pre>
+153
+154
+155</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/hts/tabix.rb', line 158</span>
+      <pre class="code"><span class="info file"># File 'lib/hts/tabix.rb', line 153</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_closed?'>closed?</span>
   <span class='ivar'>@native</span><span class='period'>.</span><span class='id identifier rubyid_nil?'>nil?</span> <span class='op'>||</span> <span class='ivar'>@native</span><span class='period'>.</span><span class='id identifier rubyid_closed?'>closed?</span>
@@ -1161,12 +1202,12 @@
       <pre class="lines">
 
 
-116
-117
-118</pre>
+111
+112
+113</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/hts/tabix.rb', line 116</span>
+      <pre class="code"><span class="info file"># File 'lib/hts/tabix.rb', line 111</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_each_fields'>each_fields</span><span class='lparen'>(</span><span class='id identifier rubyid_region'>region</span><span class='comma'>,</span> <span class='id identifier rubyid_start'>start</span> <span class='op'>=</span> <span class='kw'>nil</span><span class='comma'>,</span> <span class='id identifier rubyid_end_'>end_</span> <span class='op'>=</span> <span class='kw'>nil</span><span class='comma'>,</span> <span class='op'>&amp;</span><span class='id identifier rubyid_block'>block</span><span class='rparen'>)</span>
   <span class='id identifier rubyid_query_with_mode'>query_with_mode</span><span class='lparen'>(</span><span class='id identifier rubyid_region'>region</span><span class='comma'>,</span> <span class='id identifier rubyid_start'>start</span><span class='comma'>,</span> <span class='id identifier rubyid_end_'>end_</span><span class='comma'>,</span> <span class='symbol'>:fields</span><span class='comma'>,</span> <span class='kw'>nil</span><span class='comma'>,</span> <span class='op'>&amp;</span><span class='id identifier rubyid_block'>block</span><span class='rparen'>)</span>
@@ -1200,12 +1241,12 @@
       <pre class="lines">
 
 
-121
-122
-123</pre>
+116
+117
+118</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/hts/tabix.rb', line 121</span>
+      <pre class="code"><span class="info file"># File 'lib/hts/tabix.rb', line 116</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_each_line'>each_line</span><span class='lparen'>(</span><span class='id identifier rubyid_region'>region</span><span class='comma'>,</span> <span class='id identifier rubyid_start'>start</span> <span class='op'>=</span> <span class='kw'>nil</span><span class='comma'>,</span> <span class='id identifier rubyid_end_'>end_</span> <span class='op'>=</span> <span class='kw'>nil</span><span class='comma'>,</span> <span class='op'>&amp;</span><span class='id identifier rubyid_block'>block</span><span class='rparen'>)</span>
   <span class='id identifier rubyid_query_with_mode'>query_with_mode</span><span class='lparen'>(</span><span class='id identifier rubyid_region'>region</span><span class='comma'>,</span> <span class='id identifier rubyid_start'>start</span><span class='comma'>,</span> <span class='id identifier rubyid_end_'>end_</span><span class='comma'>,</span> <span class='symbol'>:line</span><span class='comma'>,</span> <span class='kw'>nil</span><span class='comma'>,</span> <span class='op'>&amp;</span><span class='id identifier rubyid_block'>block</span><span class='rparen'>)</span>
@@ -1253,20 +1294,20 @@ field strings. This Ruby implementation scans tab delimiters once.</p>
       <pre class="lines">
 
 
+122
+123
+124
+125
+126
 127
 128
 129
 130
 131
-132
-133
-134
-135
-136
-137</pre>
+132</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/hts/tabix.rb', line 127</span>
+      <pre class="code"><span class="info file"># File 'lib/hts/tabix.rb', line 122</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_each_selected_fields'>each_selected_fields</span><span class='lparen'>(</span><span class='id identifier rubyid_region'>region</span><span class='comma'>,</span> <span class='op'>*</span><span class='id identifier rubyid_columns'>columns</span><span class='comma'>,</span> <span class='op'>&amp;</span><span class='id identifier rubyid_block'>block</span><span class='rparen'>)</span>
   <span class='id identifier rubyid_raise'>raise</span> <span class='const'>ArgumentError</span><span class='comma'>,</span> <span class='tstring'><span class='tstring_beg'>&quot;</span><span class='tstring_content'>at least one column index is required</span><span class='tstring_end'>&quot;</span></span> <span class='kw'>if</span> <span class='id identifier rubyid_columns'>columns</span><span class='period'>.</span><span class='id identifier rubyid_empty?'>empty?</span>
@@ -1299,10 +1340,10 @@ field strings. This Ruby implementation scans tab delimiters once.</p>
       <pre class="lines">
 
 
-162</pre>
+157</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/hts/tabix.rb', line 162</span>
+      <pre class="code"><span class="info file"># File 'lib/hts/tabix.rb', line 157</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_file_format'>file_format</span> <span class='op'>=</span> <span class='ivar'>@native</span><span class='period'>.</span><span class='id identifier rubyid_file_format'>file_format</span></pre>
     </td>
@@ -1325,10 +1366,10 @@ field strings. This Ruby implementation scans tab delimiters once.</p>
       <pre class="lines">
 
 
-163</pre>
+158</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/hts/tabix.rb', line 163</span>
+      <pre class="code"><span class="info file"># File 'lib/hts/tabix.rb', line 158</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_file_format_version'>file_format_version</span> <span class='op'>=</span> <span class='ivar'>@native</span><span class='period'>.</span><span class='id identifier rubyid_file_format_version'>file_format_version</span></pre>
     </td>
@@ -1373,13 +1414,13 @@ field strings. This Ruby implementation scans tab delimiters once.</p>
       <pre class="lines">
 
 
-92
-93
-94
-95</pre>
+87
+88
+89
+90</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/hts/tabix.rb', line 92</span>
+      <pre class="code"><span class="info file"># File 'lib/hts/tabix.rb', line 87</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_index_loaded?'>index_loaded?</span>
   <span class='id identifier rubyid_check_closed'>check_closed</span>
@@ -1427,14 +1468,14 @@ field strings. This Ruby implementation scans tab delimiters once.</p>
       <pre class="lines">
 
 
-79
-80
-81
-82
-83</pre>
+74
+75
+76
+77
+78</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/hts/tabix.rb', line 79</span>
+      <pre class="code"><span class="info file"># File 'lib/hts/tabix.rb', line 74</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_load_index'>load_index</span><span class='lparen'>(</span><span class='id identifier rubyid_index_name'>index_name</span> <span class='op'>=</span> <span class='kw'>nil</span><span class='rparen'>)</span>
   <span class='kw'>return</span> <span class='kw'>self</span> <span class='kw'>if</span> <span class='id identifier rubyid_try_load_index'>try_load_index</span><span class='lparen'>(</span><span class='id identifier rubyid_index_name'>index_name</span><span class='rparen'>)</span>
@@ -1461,15 +1502,15 @@ field strings. This Ruby implementation scans tab delimiters once.</p>
       <pre class="lines">
 
 
-97
-98
-99
-100
-101
-102</pre>
+92
+93
+94
+95
+96
+97</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/hts/tabix.rb', line 97</span>
+      <pre class="code"><span class="info file"># File 'lib/hts/tabix.rb', line 92</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_name2id'>name2id</span><span class='lparen'>(</span><span class='id identifier rubyid_name'>name</span><span class='rparen'>)</span>
   <span class='id identifier rubyid_check_closed'>check_closed</span>
@@ -1497,12 +1538,12 @@ field strings. This Ruby implementation scans tab delimiters once.</p>
       <pre class="lines">
 
 
-111
-112
-113</pre>
+106
+107
+108</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/hts/tabix.rb', line 111</span>
+      <pre class="code"><span class="info file"># File 'lib/hts/tabix.rb', line 106</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_query'>query</span><span class='lparen'>(</span><span class='id identifier rubyid_region'>region</span><span class='comma'>,</span> <span class='id identifier rubyid_start'>start</span> <span class='op'>=</span> <span class='kw'>nil</span><span class='comma'>,</span> <span class='id identifier rubyid_end_'>end_</span> <span class='op'>=</span> <span class='kw'>nil</span><span class='comma'>,</span> <span class='op'>&amp;</span><span class='id identifier rubyid_block'>block</span><span class='rparen'>)</span>
   <span class='id identifier rubyid_query_with_mode'>query_with_mode</span><span class='lparen'>(</span><span class='id identifier rubyid_region'>region</span><span class='comma'>,</span> <span class='id identifier rubyid_start'>start</span><span class='comma'>,</span> <span class='id identifier rubyid_end_'>end_</span><span class='comma'>,</span> <span class='symbol'>:fields</span><span class='comma'>,</span> <span class='kw'>nil</span><span class='comma'>,</span> <span class='op'>&amp;</span><span class='id identifier rubyid_block'>block</span><span class='rparen'>)</span>
@@ -1527,21 +1568,21 @@ field strings. This Ruby implementation scans tab delimiters once.</p>
       <pre class="lines">
 
 
+134
+135
+136
+137
+138
 139
 140
 141
 142
 143
 144
-145
-146
-147
-148
-149
-150</pre>
+145</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/hts/tabix.rb', line 139</span>
+      <pre class="code"><span class="info file"># File 'lib/hts/tabix.rb', line 134</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_query_with_mode'>query_with_mode</span><span class='lparen'>(</span><span class='id identifier rubyid_region'>region</span><span class='comma'>,</span> <span class='id identifier rubyid_start'>start</span><span class='comma'>,</span> <span class='id identifier rubyid_end_'>end_</span><span class='comma'>,</span> <span class='id identifier rubyid_mode'>mode</span><span class='comma'>,</span> <span class='id identifier rubyid_columns'>columns</span><span class='comma'>,</span> <span class='op'>&amp;</span><span class='id identifier rubyid_block'>block</span><span class='rparen'>)</span>
   <span class='id identifier rubyid_check_closed'>check_closed</span>
@@ -1575,15 +1616,15 @@ field strings. This Ruby implementation scans tab delimiters once.</p>
       <pre class="lines">
 
 
-104
-105
-106
-107
-108
-109</pre>
+99
+100
+101
+102
+103
+104</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/hts/tabix.rb', line 104</span>
+      <pre class="code"><span class="info file"># File 'lib/hts/tabix.rb', line 99</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_seqnames'>seqnames</span>
   <span class='id identifier rubyid_check_closed'>check_closed</span>
@@ -1633,21 +1674,21 @@ field strings. This Ruby implementation scans tab delimiters once.</p>
       <pre class="lines">
 
 
+160
+161
+162
+163
+164
 165
 166
 167
 168
 169
 170
-171
-172
-173
-174
-175
-176</pre>
+171</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/hts/tabix.rb', line 165</span>
+      <pre class="code"><span class="info file"># File 'lib/hts/tabix.rb', line 160</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_set_threads'>set_threads</span><span class='lparen'>(</span><span class='id identifier rubyid_n'>n</span> <span class='op'>=</span> <span class='kw'>nil</span><span class='rparen'>)</span>
   <span class='kw'>if</span> <span class='id identifier rubyid_n'>n</span><span class='period'>.</span><span class='id identifier rubyid_nil?'>nil?</span>
@@ -1681,21 +1722,21 @@ field strings. This Ruby implementation scans tab delimiters once.</p>
       <pre class="lines">
 
 
-85
-86
-87
-88
-89
-90</pre>
+80
+81
+82
+83
+84
+85</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/hts/tabix.rb', line 85</span>
+      <pre class="code"><span class="info file"># File 'lib/hts/tabix.rb', line 80</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_try_load_index'>try_load_index</span><span class='lparen'>(</span><span class='id identifier rubyid_index_name'>index_name</span> <span class='op'>=</span> <span class='kw'>nil</span><span class='rparen'>)</span>
   <span class='id identifier rubyid_check_closed'>check_closed</span>
   <span class='ivar'>@index_name</span> <span class='op'>=</span> <span class='id identifier rubyid_index_name'>index_name</span>
   <span class='ivar'>@index_load_attempted</span> <span class='op'>=</span> <span class='kw'>true</span>
-  <span class='ivar'>@native</span><span class='period'>.</span><span class='id identifier rubyid_load_index'>load_index</span><span class='lparen'>(</span><span class='id identifier rubyid_index_name'>index_name</span><span class='rparen'>)</span>
+  <span class='ivar'>@native</span><span class='period'>.</span><span class='id identifier rubyid_load_index'>load_index</span><span class='lparen'>(</span><span class='id identifier rubyid_index_name'>index_name</span> <span class='op'>||</span> <span class='ivar'>@built_index_path</span><span class='rparen'>)</span>
 <span class='kw'>end</span></pre>
     </td>
   </tr>
@@ -1707,7 +1748,7 @@ field strings. This Ruby implementation scans tab delimiters once.</p>
 </div>
 
       <div id="footer">
-  Generated on Wed Dec  9 01:51:30 2026 by
+  Generated on Wed Dec  9 03:11:10 2026 by
   <a href="https://yardoc.org" title="Yay! A Ruby Documentation Tool" target="_parent">yard</a>
   0.9.46 (ruby-4.0.10).
 </div>

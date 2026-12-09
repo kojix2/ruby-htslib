@@ -151,6 +151,9 @@ are accepted as concise aliases. Reference names can also be assigned with
 operation such as <code>query</code> or a region-limited pileup first needs them. Pass an
 explicit <code>index:</code> path to <code>open</code> to validate and load that index immediately.
 <code>index_loaded?</code> reports whether the index is currently loaded.</p>
+<p>When opening BAM, BCF, or BGZF-compressed VCF for writing, pass
+<code>build_index: true</code> to build the index as records are written and save it on
+close. Pass <code>index:</code> to choose the index path.</p>
 <h3 id="HTS__Bcf___VCF___BCF___Variant_Call_Format_file">HTS::Bcf - VCF / BCF - Variant Call Format file</h3>
 <p>Reading fields</p>
 <pre class="code ruby"><code class="ruby"><span class='id identifier rubyid_require'>require</span> <span class='tstring'><span class='tstring_beg'>&#39;</span><span class='tstring_content'>htslib</span><span class='tstring_end'>&#39;</span></span>
@@ -184,6 +187,14 @@ explicit <code>index:</code> path to <code>open</code> to validate and load that
 </span><span class='id identifier rubyid_fa'>fa</span><span class='period'>.</span><span class='id identifier rubyid_close'>close</span>
 </code></pre>
 <h3 id="HTS__Tabix___GFF___BED___TAB_delimited_genome_position_file">HTS::Tabix - GFF / BED - TAB-delimited genome position file</h3>
+<p>When building an index, choose <code>preset: :vcf</code> (the default), <code>:bed</code>,
+<code>:gff</code>, <code>:sam</code>, or <code>:psltbl</code>.</p>
+<pre class="code ruby"><code class="ruby"><span class='const'><span class='object_link'><a href="HTS.html" title="HTS (module)">HTS</a></span></span><span class='op'>::</span><span class='const'><span class='object_link'><a href="HTS/Tabix.html" title="HTS::Tabix (class)">Tabix</a></span></span><span class='period'>.</span><span class='id identifier rubyid_build_index'><span class='object_link'><a href="HTS/Tabix.html#build_index-class_method" title="HTS::Tabix.build_index (method)">build_index</a></span></span><span class='lparen'>(</span><span class='tstring'><span class='tstring_beg'>&quot;</span><span class='tstring_content'>features.bed.gz</span><span class='tstring_end'>&quot;</span></span><span class='comma'>,</span> <span class='label'>preset:</span> <span class='symbol'>:bed</span><span class='rparen'>)</span>
+<span class='comment'># Or build the index when opening the file:
+</span><span class='const'><span class='object_link'><a href="HTS.html" title="HTS (module)">HTS</a></span></span><span class='op'>::</span><span class='const'><span class='object_link'><a href="HTS/Tabix.html" title="HTS::Tabix (class)">Tabix</a></span></span><span class='period'>.</span><span class='id identifier rubyid_open'><span class='object_link'><a href="HTS/Tabix.html#open-class_method" title="HTS::Tabix.open (method)">open</a></span></span><span class='lparen'>(</span><span class='tstring'><span class='tstring_beg'>&quot;</span><span class='tstring_content'>features.bed.gz</span><span class='tstring_end'>&quot;</span></span><span class='comma'>,</span> <span class='label'>build_index:</span> <span class='kw'>true</span><span class='comma'>,</span> <span class='label'>preset:</span> <span class='symbol'>:bed</span><span class='rparen'>)</span> <span class='kw'>do</span> <span class='op'>|</span><span class='id identifier rubyid_tb'>tb</span><span class='op'>|</span>
+  <span class='id identifier rubyid_tb'>tb</span><span class='period'>.</span><span class='id identifier rubyid_query'>query</span><span class='lparen'>(</span><span class='tstring'><span class='tstring_beg'>&quot;</span><span class='tstring_content'>chr1:1-100</span><span class='tstring_end'>&quot;</span></span><span class='rparen'>)</span> <span class='lbrace'>{</span> <span class='op'>|</span><span class='id identifier rubyid_fields'>fields</span><span class='op'>|</span> <span class='id identifier rubyid_p'>p</span> <span class='id identifier rubyid_fields'>fields</span> <span class='rbrace'>}</span>
+<span class='kw'>end</span>
+</code></pre>
 <pre class="code ruby"><code class="ruby"><span class='id identifier rubyid_tb'>tb</span> <span class='op'>=</span> <span class='const'><span class='object_link'><a href="HTS.html" title="HTS (module)">HTS</a></span></span><span class='op'>::</span><span class='const'><span class='object_link'><a href="HTS/Tabix.html" title="HTS::Tabix (class)">Tabix</a></span></span><span class='period'>.</span><span class='id identifier rubyid_open'><span class='object_link'><a href="HTS/Tabix.html#open-class_method" title="HTS::Tabix.open (method)">open</a></span></span><span class='lparen'>(</span><span class='tstring'><span class='tstring_beg'>&quot;</span><span class='tstring_content'>test/fixtures/test.vcf.gz</span><span class='tstring_end'>&quot;</span></span><span class='rparen'>)</span>
 <span class='comment'># Numeric coordinates are 0-based, half-open: [2000, 3000).
 </span><span class='id identifier rubyid_tb'>tb</span><span class='period'>.</span><span class='id identifier rubyid_query'>query</span><span class='lparen'>(</span><span class='tstring'><span class='tstring_beg'>&quot;</span><span class='tstring_content'>poo</span><span class='tstring_end'>&quot;</span></span><span class='comma'>,</span> <span class='int'>2000</span><span class='comma'>,</span> <span class='int'>3000</span><span class='rparen'>)</span> <span class='kw'>do</span> <span class='op'>|</span><span class='id identifier rubyid_line'>line</span><span class='op'>|</span>
@@ -283,7 +294,7 @@ If so, please feel free to contact us @kojix2.
 <p><a href="https://opensource.org/licenses/MIT">MIT License</a>.</p></div></div>
 
       <div id="footer">
-  Generated on Wed Dec  9 01:51:30 2026 by
+  Generated on Wed Dec  9 03:11:09 2026 by
   <a href="https://yardoc.org" title="Yay! A Ruby Documentation Tool" target="_parent">yard</a>
   0.9.46 (ruby-4.0.10).
 </div>
