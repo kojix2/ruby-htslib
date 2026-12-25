@@ -1,0 +1,36 @@
+name: Publish gem
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    uses: ./.github/workflows/ci.yml
+
+  publish:
+    needs: test
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "4.0"
+          bundler-cache: true
+      - name: Check that the tag matches the gem version
+        run: |
+          ruby -r ./lib/hts/version -e '
+            tag = ENV.fetch("GITHUB_REF_NAME")
+            expected_tag = "v#{HTS::VERSION}"
+            abort "Expected release tag #{expected_tag}, got #{tag}" unless tag == expected_tag
+          '
+      - uses: rubygems/release-gem@v1
